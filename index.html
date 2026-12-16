@@ -227,16 +227,28 @@ body.quiet #burst .star{display:none}
 body.quiet #burst .pill{display:inline;fill:var(--acc)}
 body.quiet #burst{transform:scale(.8);top:12px}
 body.quiet #burst.pop{transform:scale(1)}
+/* no layout shift: the prompt area keeps one fixed height; the solved panel swaps in over it */
+.say{position:relative;height:var(--sayh,150px);box-sizing:border-box;overflow:hidden;align-content:flex-end}
+.say .rule{position:absolute;inset:0;z-index:2;overflow-y:auto;align-content:center}
+body .say .rule{border-top:0}
+.say .rule{padding-top:8px;padding-bottom:8px}
+@media(max-width:900px){.say{--sayh:178px}}
+/* long messages scroll inside the bubble instead of growing the prompt area */
+.bubble>div{max-height:calc(var(--sayh,150px) - 58px);overflow-y:auto;overscroll-behavior:contain}
+body.quiet .bubble>div{max-height:calc(var(--sayh,150px) - 26px)}
+@media(max-width:900px){/* buttons wrap under the bubble here, so reserve a second row */
+ body[data-v=rush] .say,body[data-v=pieces] .say{--sayh:250px}
+ body[data-v=rush] .bubble>div,body[data-v=pieces] .bubble>div{max-height:calc(var(--sayh) - 128px)}
+ body.quiet[data-v=rush] .bubble>div,body.quiet[data-v=pieces] .bubble>div{max-height:calc(var(--sayh) - 96px)}}
 /* fit one screen on short screens (landscape tablets, laptops): issue #23 */
 .rule #d-rule-t{flex:1 1 420px}.rule .btn{flex:none}
 @media(max-height:900px){
  header .wrap{padding-top:10px;padding-bottom:8px}
  .stf{max-height:min(180px,19vh)}
- body:has(#d-rule:not([hidden])) .stf{max-height:min(180px,14vh)}
  #kb{height:clamp(170px,27vh,250px)}
  .kbnav{padding-top:8px;padding-bottom:8px}
  .kbnav button{min-height:46px}
- .say{padding-top:10px;padding-bottom:10px}
+ .say{padding-top:10px;padding-bottom:10px;--sayh:142px}
  .rule .fact{font-size:14px;margin-top:4px}
 }
 </style>
@@ -278,8 +290,8 @@ body.quiet #burst.pop{transform:scale(1)}
       </div>
       <div class="side-r" data-view="rush"><button class="btn go" id="r-go">Start 60 seconds</button><div class="stats"><span>Score<b id="r-score">0</b></span><span>Streak<b id="r-streak">0</b></span><span>Best<b id="r-best">0</b></span></div></div>
       <div class="side-r" data-view="pieces"><button class="btn" id="p-hear">Hear it</button> <button class="btn" id="p-again">Start over</button></div>
+      <div data-view="discover"><div class="rule" id="d-rule" hidden><span id="d-rule-t"></span><button class="btn" id="d-next">Next quest</button></div></div>
     </div>
-    <div data-view="discover"><div class="rule" id="d-rule" hidden><span id="d-rule-t"></span><button class="btn" id="d-next">Next quest</button></div></div>
 
     <div class="sheets">
       <div class="sheet" data-view="discover"><div id="d-staff"></div></div>
