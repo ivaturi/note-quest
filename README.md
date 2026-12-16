@@ -8,7 +8,9 @@ It is one self-contained web page (`index.html`): no build step, no server, no d
 
 ## What's inside
 
-- **Discover**: six short quests where you press keys on a big on-screen piano and see where each note lands on the staff.
+Each part opens on its own selector page (quests, levels or pieces). Once you pick one, the screen shows only the question, the staff and the piano.
+
+- **Quests**: six short quests where you press keys on a big on-screen piano and see where each note lands on the staff.
 - **Note Rush**: a 60-second note-reading race with three levels. The key labels fade away as the levels go up, so you have to read the staff.
 - **Real pieces**: read and play Twinkle Twinkle, Ode to Joy, Minuet in G and Für Elise. The harder pieces unlock as your streak grows.
 
