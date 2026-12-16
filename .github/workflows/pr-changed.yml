@@ -1,0 +1,18 @@
+# Signals the Pages workflow that a pull request into main changed, so /dev/ can be
+# rebuilt. It does nothing itself: GitHub blocks pull_request_target in public repos,
+# and a pull_request run can't deploy to github-pages (main only), so Pages listens
+# for this workflow finishing (workflow_run), which runs from main.
+name: PR changed
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, closed]
+
+permissions: {}
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "PR #${{ github.event.pull_request.number }} ${{ github.event.action }}"
