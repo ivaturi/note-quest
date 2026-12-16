@@ -56,6 +56,7 @@ Each one traces back to a line in the persona.
 | H3 | Ending by reading a real piece he knows feels like a reward | "Oh, that's it!"; tries the next piece | v0.1 |
 | H4 | Linking a concept to a K-pop song he loves (beat, tempo, key) makes it feel relevant | He brings the song up himself later | later |
 | H5 | Writing a short tune deepens reading more than extra drills | He reads his own tune back correctly | later |
+| H6 | A comic-book look he loves makes him choose to open it and stay longer, without making the staff harder to read | Which theme he picks; plays on unasked; reading speed holds | v0.2 |
 
 ## How we work
 
