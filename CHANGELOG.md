@@ -4,11 +4,28 @@ Newest first. Each release carries the same plain summary that goes on its GitHu
 
 ## Unreleased
 
-- No more UI jumps: the question area keeps one fixed height, so the staff and keyboard never move. When a step is solved, its answer, fact and Wonder question replace the question in place; long messages scroll inside the bubble ([#28](https://github.com/ivaturi/note-quest/issues/28)).
-- New **Comic** theme replaces Ink: an original comic-book look on a night page, with heavy ink panels, Ben-Day dots, off-register pink and cyan print, a graffiti logo, caption boxes and changing burst words (YES!, BAM!, ZING!). It has one short glitch, only when he gets something right. The staff and keys stay plain. Anyone saved on Ink lands on Comic ([#30](https://github.com/ivaturi/note-quest/issues/30), [#22](https://github.com/ivaturi/note-quest/issues/22)).
-- Published on GitHub Pages: the live app at https://ivaturi.github.io/note-quest/ (from `main`) and a preview of the pull request under review at https://ivaturi.github.io/note-quest/dev/ ([#18](https://github.com/ivaturi/note-quest/issues/18)). The preview saves progress separately from the live app.
+## v0.2 (2026-12-16)
 
-## v0.1 (pending acceptance, 2026-12-16)
+A louder look he picked himself, and a calmer screen. Milestone: [v0.2](https://github.com/ivaturi/note-quest/milestone/2).
+
+**What's new for the player**
+
+- **Comic** theme replaces Ink. It's an original comic-book look on a night page, in the spirit of the animated films and manga he loves. It has heavy ink panels, Ben-Day dots, colour printed slightly off-register in pink and cyan, a graffiti logo and caption boxes. The staff and keys stay plain. Anyone saved on Ink lands on Comic ([#30](https://github.com/ivaturi/note-quest/issues/30), [#22](https://github.com/ivaturi/note-quest/issues/22)).
+- Changing burst words when he gets it right (YES!, BAM!, ZING!, POW!...), with one glitch under half a second. Nothing moves while he reads.
+- No more UI jumps: the question area keeps one fixed height, so the staff and keyboard never move. When a step is solved, its answer, fact and Wonder question replace the question in place, and long messages scroll inside the bubble ([#28](https://github.com/ivaturi/note-quest/issues/28)).
+- Published on GitHub Pages. The live app is at https://ivaturi.github.io/note-quest/ and a preview of the change under review is at /dev/, which keeps its progress separate from the live app ([#18](https://github.com/ivaturi/note-quest/issues/18)).
+
+**What we're testing**
+
+- H6: if it looks like the comics he loves, does he choose to open it and stay longer, while reading the staff just as easily? Watch which theme he picks and whether he plays on unasked.
+
+**Known gaps**
+
+- Doesn't fit one phone screen; tablets and laptops are the target.
+- Fonts still load from Google Fonts ([#19](https://github.com/ivaturi/note-quest/issues/19)).
+- Bass clef, rhythm, sharps and flats, and the K-pop loop are still in the parking lot.
+
+## v0.1 (2026-12-16)
 
 The first frozen build of Note Quest, ready for a playtest. Milestone: [v0.1](https://github.com/ivaturi/note-quest/milestone/1).
 
