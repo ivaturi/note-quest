@@ -35,6 +35,9 @@ body[data-p=play] .panel{display:none}
 .quests button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;padding:10px 6px;min-height:52px;cursor:pointer}
 .quests button:disabled{cursor:not-allowed}
 .quests small{margin-left:auto;font-size:13px;color:var(--grey)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.opts .btn{min-width:96px}
+.wonder{display:block;margin-top:6px;font-weight:500;font-style:italic}
 .rule{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 #r-go{min-width:160px}
 [data-view]{display:none!important}
@@ -252,7 +255,7 @@ body.quiet #burst.pop{transform:scale(1)}
         <text class="q" x="70" y="52" font-weight="900" font-size="20" fill="#ff2e6e">?</text>
       </svg>
       <div class="bubble">
-        <div data-view="discover"><p id="d-say"></p></div>
+        <div data-view="discover"><p id="d-say"></p><div class="opts" id="d-opts" hidden></div></div>
         <div data-view="rush"><p id="r-say"></p></div>
         <div data-view="pieces"><p id="p-say"></p></div>
       </div>
@@ -423,33 +426,40 @@ const seqIs=(h,ms)=>{const l=h.slice(-ms.length);return l.length===ms.length&&l.
 const last=(h,m)=>midiOf(h.at(-1))===m;
 const QUESTS=[
  {t:'The staff is a ladder',steps:[
-  {t:'Climb up',q:'Play five white keys in a row, going right. Watch the staff. What do the notes do?',ok:h=>runOf(h,5,1),
+  {t:'Climb up',pred:{q:'Before you play: if you play white keys going right, which way will the notes move on the staff?',o:['Up','Down','They stay put'],a:0},
+   q:'Play five white keys in a row, going right. Watch the staff. Were you right?',ok:h=>runOf(h,5,1),
    r:'Each white key to the right moves the note one rung up: line, space, line, space. Higher on the page means higher sound.'},
   {t:'Climb down',q:'Now go the other way: five white keys in a row, going left.',ok:h=>runOf(h,5,-1),
    r:'Down the keys, down the ladder. Every white key is one rung.'},
-  {t:'Skip a key',q:'Play a white key, skip the next one, and play the one after. How does the note jump?',
+  {t:'Skip a key',pred:{q:'Before you play: if you skip one white key, how far will the note jump on the staff?',o:['One rung','Two rungs','Three rungs'],a:1},
+   q:'Play a white key, skip the next one, and play the one after. How does the note jump?',
    ok:h=>{const[a,b]=h.slice(-2);return a&&b&&white(a)&&white(b)&&Math.abs(b.d-a.d)===2},
-   r:'A skip jumps from a line to the next line, or a space to the next space. Spotting skips makes reading much faster.'}]},
+   r:'A skip jumps from a line to the next line, or a space to the next space. Spotting skips makes reading much faster.'}],
+  w:'If every white key is just one more rung, how could you tell which rung is which without counting from the bottom every time?'},
  {t:'Landmark notes',steps:[
-  {t:'Find Middle C',q:'One note is so low that it gets its own little line under the staff. Hunt for it!',ok:h=>last(h,60),
+  {t:'Find Middle C',q:'One note is so low that it gets its own little line under the staff. Hunt for it!',tgt:60,ok:h=>last(h,60),
    r:'That is Middle C, in the middle of the piano. Its short line is a ledger line. Middle C is your home base.'},
-  {t:'The G line',q:'The curly sign at the start is the treble clef. Its curl wraps around one line. Which note lives there?',ok:h=>last(h,67),
+  {t:'The G line',tgt:67,pred:{q:'Before you play: the curly treble clef is also called a letter clef. Which letter do you think it marks?',o:['C','G','F'],a:1},
+   q:'The curly sign at the start is the treble clef. Its curl wraps around one line. Which note lives there?',ok:h=>last(h,67),
    r:'G! That is why it is also called the G clef. You can count every other note from it.'},
-  {t:'The top line',q:'Which note sits on the very top line?',ok:h=>last(h,77),
-   r:'F. Middle C, G and top F are landmarks: find one, then count steps and skips from it.'}]},
+  {t:'The top line',q:'Which note sits on the very top line?',tgt:77,ok:h=>last(h,77),
+   r:'F. Middle C, G and top F are landmarks: find one, then count steps and skips from it.'}],
+  w:'There are five lines. You know two of their letters now. Could the other three spell out a pattern?'},
  {t:'Crack the code',steps:[
-  {t:'The bottom line',q:'Make a note sit exactly on the bottom line of the staff.',ok:h=>last(h,64),
+  {t:'The bottom line',q:'Make a note sit exactly on the bottom line of the staff.',tgt:64,ok:h=>last(h,64),
    r:'E lives on the bottom line. That is the first letter of the secret code.'},
   {t:'All the lines',q:'Play every line note, from the bottom line to the top line.',ok:h=>seqIs(h,[64,67,71,74,77]),
    r:'E G B D F. Every Good Boy Does Fine.'},
   {t:'All the spaces',q:'Now play every space note, from the bottom space to the top space.',ok:h=>seqIs(h,[65,69,72,76]),
-   r:'F A C E: the spaces spell FACE. Code cracked!'}]}
+   r:'F A C E: the spaces spell FACE. Code cracked!'}],
+  w:'The treble staff holds the high notes. So where do the low notes on the left of the piano get written?'}
 ];
 const STEPS=QUESTS.flatMap((q,qi)=>q.steps.map((st,si)=>({...st,qi,si})));
 const firstOf=qi=>STEPS.findIndex(x=>x.qi===qi);
 const doneSteps=()=>Math.min(S.steps||0,STEPS.length);
-let hist=[];
+let hist=[],guess=null;
 let qsel=doneSteps();
+const octMsg=(m,want,nm)=>`That is ${nm} too, ${Math.abs(m-want)===12?'one octave':Math.abs(m-want)/12+' octaves'} ${m>want?'higher':'lower'}! Same letter, different place on the staff. Now find the ${nm} written here.`;
 function dCrumb(){if(qsel>=STEPS.length)return 'Free play';const x=STEPS[qsel];return `Quest ${x.qi+1}: ${QUESTS[x.qi].t} · step ${x.si+1} of ${QUESTS[x.qi].steps.length}`}
 function dRender(){
   const n=doneSteps();
@@ -457,7 +467,10 @@ function dRender(){
   $('#d-staff').innerHTML=staff(tr,{labels:true,dx:44,cls:tr.map((_,i)=>i===tr.length-1?'cur':'old'),label:'Notes you played'});
   $('#d-list').innerHTML=QUESTS.map((q,qi)=>{const f=firstOf(qi),k=q.steps.length,d=Math.max(0,Math.min(k,n-f)),st=d===k?'ok':n>=f?'now':'';
     return `<li class="${st}"><button data-q="${qi}" ${n<f?'disabled':''}><i>${d===k?'✓':qi+1}</i>${q.t}<small>${n<f?'Locked':d===k?'Done':`${d} of ${k} steps`}</small></button></li>`}).join('');
-  $('#d-say').innerHTML=qsel<STEPS.length?STEPS[qsel].q:'All quests done! Play freely and watch the notes move.<small>The secret code is on the Quests page.</small>';
+  const st=STEPS[qsel],asking=st&&st.pred&&guess===null&&$('#d-rule').hidden;
+  $('#d-say').innerHTML=!st?'All quests done! Play freely and watch the notes move.<small>The secret code is on the Quests page.</small>':asking?st.pred.q:st.q+(st.pred&&guess!==null?`<small>You guessed: ${st.pred.o[guess]}</small>`:'');
+  $('#d-opts').innerHTML=asking?st.pred.o.map((o,i)=>`<button class="btn" data-g="${i}">${o}</button>`).join(''):'';
+  $('#d-opts').hidden=!asking;
   if(view==='discover'&&document.body.dataset.p==='play')$('#crumb-t').textContent=dCrumb();
   const nx=STEPS[qsel+1];
   $('#d-next').textContent=!nx?'See the secret code':nx.qi!==STEPS[qsel].qi?'Next quest':'Next step';
@@ -466,18 +479,22 @@ function dRender(){
 function dPress(m){
   if(m<57||m>88)return;
   hist.push(fromMidi(m));hist=hist.slice(-12);
-  const i=qsel;
+  const i=qsel,stp=STEPS[i];
+  if(stp&&stp.pred&&guess===null&&$('#d-rule').hidden){hist.pop();$('#d-say').innerHTML=stp.pred.q+'<small>Make your guess first, then play.</small>';return}
+  if(stp&&stp.tgt&&$('#d-rule').hidden&&m!==stp.tgt&&mod(m-stp.tgt,12)===0){$('#d-say').innerHTML=stp.q+`<small>${octMsg(m,stp.tgt,nameOf(fromMidi(m)))}</small>`;mood('happy');const tr=hist.slice(-7);$('#d-staff').innerHTML=staff(tr,{labels:true,dx:44,cls:tr.map((_,k)=>k===tr.length-1?'cur':'old'),label:'Notes you played'});return}
   if(i<STEPS.length&&$('#d-rule').hidden&&STEPS[i].ok(hist)){
     const x=STEPS[i],endQ=x.si===QUESTS[x.qi].steps.length-1;
     if(i===doneSteps()){S.steps=i+1;save();log(`Quests: finished "${QUESTS[x.qi].t}", step ${x.si+1} "${x.t}"${endQ?' (quest complete)':''}`)}
-    $('#d-rule').hidden=false;$('#d-rule-t').textContent=x.r;
+    const pr=x.pred&&guess!==null?(guess===x.pred.a?'Your prediction was right. ':`You guessed ${x.pred.o[guess]}. Now you know! `):'';
+    $('#d-rule').hidden=false;$('#d-rule-t').innerHTML=pr+x.r+(endQ&&QUESTS[x.qi].w?`<span class="wonder">Wonder: ${QUESTS[x.qi].w}</span>`:'');
     mark(m,'good',500);cheer(i===STEPS.length-1?'CRACKED!':endQ?'QUEST DONE!':'YES!');
   }
   dRender();
 }
 
-function pickStep(i){qsel=i;hist=[];$('#d-rule').hidden=true;setPage('play');unfit();kbAt(60);dRender()}
+function pickStep(i){qsel=i;hist=[];guess=null;$('#d-rule').hidden=true;setPage('play');unfit();kbAt(60);dRender()}
 $('#d-list').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const qi=+b.dataset.q,f=firstOf(qi),k=QUESTS[qi].steps.length;const n=doneSteps();pickStep(n>=f+k?f:Math.max(f,n))};
+$('#d-opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;guess=+b.dataset.g;dRender()};
 $('#d-next').onclick=()=>{if(qsel+1<STEPS.length)pickStep(qsel+1);else{qsel=STEPS.length;$('#d-rule').hidden=true;setPage('menu');dRender()}};
 /* ---------- Note Rush ---------- */
 const range=(a,b)=>{const o=[];for(let d=N(a).d;d<=N(b).d;d++)o.push({d,a:0});return o};
@@ -552,6 +569,8 @@ function rPress(m){
     mark(m,'good',300);mood('happy');if(R.streak&&R.streak%5===0)cheer(R.streak+' IN A ROW!');
     $('#r-say').innerHTML=R.tries?`Yes, that is ${nameOf(R.target)}. Next one!`:['Yes!','Nice!','Got it!','Sharp eyes!'][R.score%4]+(R.streak>=5?` ${R.streak} in a row!`:'');
     rNext();
+  }else if(mod(m-want,12)===0){
+    mood('happy');$('#r-say').innerHTML=`Right letter! <small>${octMsg(m,want,nameOf(R.target))}</small>`;
   }else{
     R.tries++;R.miss++;R.streak=0;mood('hmm');
     const nm=nameOf(R.target);R.missed[nm]=(R.missed[nm]||0)+1;
@@ -599,7 +618,8 @@ function pPress(m){
       $('#p-say').innerHTML=`You read ${p.t}! ${P.miss?P.miss+' wrong keys':'No wrong keys'} in ${secs} seconds.<small>Tap Hear it to listen to what you just read.</small>`;
       pList();
     }else $('#p-say').innerHTML=`Note ${P.pos+1} of ${p.notes.length}.`;
-  }else{P.miss++;mood('hmm');$('#p-say').innerHTML=`Note ${P.pos+1} of ${p.notes.length}. Look again: line or space? Step or skip from the last one?`}
+  }else if(mod(m-midiOf(p.notes[P.pos]),12)===0){mood('happy');$('#p-say').innerHTML=`Note ${P.pos+1} of ${p.notes.length}.<small>${octMsg(m,midiOf(p.notes[P.pos]),nameOf(p.notes[P.pos]))}</small>`}
+  else{P.miss++;mood('hmm');$('#p-say').innerHTML=`Note ${P.pos+1} of ${p.notes.length}. Look again: line or space? Step or skip from the last one?`}
   pDraw();
 }
 let pT=[];

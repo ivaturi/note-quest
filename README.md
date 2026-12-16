@@ -16,6 +16,12 @@ Each part opens on its own selector page (quests, levels or pieces). Once you pi
 
 The piano runs from C2 to C6 with Middle C in the centre. Keys can show a tiny staff and the letter name, just the letter, or nothing. You can play with the on-screen keys, the computer keyboard, or a MIDI keyboard. Progress is saved in the browser (localStorage), and a "For the grown-up" panel has a copyable session log.
 
+## Built for curiosity
+
+- **Predict first:** some steps ask for a guess before you play ("which way will the notes move?"), then show whether it was right.
+- **Right letter, wrong octave counts:** playing the right letter in another octave is acknowledged as a discovery and costs nothing; you're then asked for the one written on the staff.
+- **Wonder questions:** each quest ends with a question that leads into the next one.
+
 ## Open it locally
 
 1. Download or clone this repository.
