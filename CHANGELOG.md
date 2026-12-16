@@ -15,6 +15,11 @@ The first frozen build of Note Quest, ready for a playtest. Milestone: [v0.1](ht
 - A verified "Did you know?" fact after each step, round and piece.
 - Two looks: Quiet (default) and Ink (manga).
 
+**Fixed during UAT**
+
+- The play screen now fits one landscape tablet or laptop screen, even with an answer and fact showing ([#23](https://github.com/ivaturi/note-quest/issues/23)).
+- Each Note Rush level tests exactly the notes its label names until the player moves the keyboard ([#24](https://github.com/ivaturi/note-quest/issues/24)).
+
 **What we're testing**
 
 - H1: does working out the ladder rule himself make it stick? Watch whether he can explain it back in his own words.
@@ -24,7 +29,5 @@ The first frozen build of Note Quest, ready for a playtest. Milestone: [v0.1](ht
 **Known gaps**
 
 - Treble clef only: no bass clef, rhythm, writing or K-pop beat/tempo yet (all in the parking lot).
-- On a landscape tablet the play screen is a little taller than the screen ([#23](https://github.com/ivaturi/note-quest/issues/23)).
-- Note Rush Level 1 tests more notes than its label says on wide screens ([#24](https://github.com/ivaturi/note-quest/issues/24)).
 - Fonts load from Google Fonts; the game works offline but looks plainer.
 - Progress lives in one browser only.

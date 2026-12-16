@@ -11,7 +11,7 @@ It is one self-contained web page (`index.html`): no build step, no server, no d
 Each part opens on its own selector page (quests, levels or pieces). Once you pick one, the screen shows only the question, the staff and the piano.
 
 - **Quests**: three quests, each a short journey of three steps toward one idea: *The staff is a ladder*, *Landmark notes* and *Crack the code*. Each step is one small challenge on the big on-screen piano; finishing all three quests reveals the secret code (E G B D F, F A C E).
-- **Note Rush**: a 60-second note-reading race with three levels. Only the notes on the keys you can see are tested: scroll the keyboard with Lower or Higher before you start to change them. The range is locked once the round starts. The key labels fade away as the levels go up, so you have to read the staff.
+- **Note Rush**: a 60-second note-reading race with three levels. Each level tests its own notes (Level 1: C D E F G). To practise other notes, move the keyboard with Lower or Higher before you start: then the white keys you can see are tested. The range is locked once the round starts. The key labels fade away as the levels go up, so you have to read the staff.
 - **Real pieces**: read and play Twinkle Twinkle, Ode to Joy, Minuet in G and Für Elise. The harder pieces unlock as your streak grows.
 
 The piano runs from C2 to C6 with Middle C in the centre. Keys can show a tiny staff and the letter name, just the letter, or nothing. You can play with the on-screen keys, the computer keyboard, or a MIDI keyboard. Progress is saved in the browser (localStorage), and a "For the grown-up" panel has a copyable session log.
