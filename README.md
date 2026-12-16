@@ -11,7 +11,7 @@ It is one self-contained web page (`index.html`): no build step, no server, no d
 Each part opens on its own selector page (quests, levels or pieces). Once you pick one, the screen shows only the question, the staff and the piano.
 
 - **Quests**: six short quests where you press keys on a big on-screen piano and see where each note lands on the staff.
-- **Note Rush**: a 60-second note-reading race with three levels. The key labels fade away as the levels go up, so you have to read the staff.
+- **Note Rush**: a 60-second note-reading race with three levels. Only the notes on the keys you can see are tested: scroll the keyboard with Lower or Higher before you start to change them. The range is locked once the round starts. The key labels fade away as the levels go up, so you have to read the staff.
 - **Real pieces**: read and play Twinkle Twinkle, Ode to Joy, Minuet in G and Für Elise. The harder pieces unlock as your streak grows.
 
 The piano runs from C2 to C6 with Middle C in the centre. Keys can show a tiny staff and the letter name, just the letter, or nothing. You can play with the on-screen keys, the computer keyboard, or a MIDI keyboard. Progress is saved in the browser (localStorage), and a "For the grown-up" panel has a copyable session log.
