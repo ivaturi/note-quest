@@ -29,7 +29,7 @@ A calm, curious instrument for learning to read music from first principles. Eac
 Each one traces back to a line in the persona.
 
 1. **One thing on screen needs attention.** The play screen is the question, the staff and the piano. Quests, levels and pieces live on their own selector pages. *(Turn-offs: busy screens.)*
-2. **Form follows function: Scandinavian minimal, Dieter Rams.** Quiet is the default theme. Ink (manga) is an alternative while we learn whether it lands. *(Loves manga; dislikes cheap quiz look.)*
+2. **Form follows function: Scandinavian minimal, Dieter Rams.** Quiet is the default theme. Comic (an original comic-book look in the spirit of the animated films and manga he loves; it replaced Ink in v0.2) is the loud alternative. Its staff and keys stay as plain as Quiet's. *(Loves manga; dislikes cheap quiz look.)*
 3. **Predict before you play.** Some steps ask for a guess first, answered by tapping. *(Loves discovery.)*
 4. **Wrong guesses cost nothing.** The right letter in the wrong octave is credited as a discovery. No red crosses. *(Turn-off: being marked wrong.)*
 5. **Hints step up, never give the answer away.** Keys start blank. Hint 1 shows letters; Hint 2 adds mini staffs on landmark keys (C and G), never on the answer's key. A hinted Note Rush note doesn't score. *(Turn-off: being told.)*
