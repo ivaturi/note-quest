@@ -4,170 +4,202 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Note Quest</title>
-<meta name="claude:search" content="A sight-reading game for young piano learners, with a large scrollable on-screen piano centred on Middle C whose keys can show each note on a tiny staff. Players discover how the treble staff works by pressing keys, race to read notes in a timed game, then read and play real melodies like Twinkle Twinkle, Ode to Joy, Minuet in G and Für Elise. Clean modern music-app look: a white sheet of music sitting right on top of a glossy piano. Similar to note-reading trainers and music theory games.">
+<meta name="claude:search" content="A sight-reading game for young piano learners, drawn like a calm manga page: black ink panels, screentone dots and one pink accent. Pip, a small note character, asks questions in speech bubbles and reacts to each answer. Players discover how the treble staff works, race to read notes in a timed game, then read and play real melodies like Twinkle Twinkle, Ode to Joy, Minuet in G and Für Elise on a large on-screen piano centred on Middle C whose keys can show each note on a tiny staff.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Music&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#0f0f12);--card:light-dark(#ffffff,#1a1a1f);--line:light-dark(#e4e2dd,#2b2b33);--ink:light-dark(#16161a,#f1f1f4);--muted:light-dark(#6b6b74,#9d9da8);--acc:#ff2e6e;--acc2:light-dark(#ffe3ec,#3a1522);--ok:#13a97f;--bed:#141418}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--ink:#111;--paper:#fff;--page:#f6f6f3;--grey:#6b6b6b;--acc:#ff2e6e;--hl:#fff06a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
-h1,h2{margin:0;font-weight:600;line-height:1.1}
-button{font-family:inherit}
-button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 'Zen Kaku Gothic New',system-ui,sans-serif;overflow-x:clip}
+button{font-family:inherit;color:var(--ink)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)}
+.tone{background-color:var(--paper);background-image:radial-gradient(var(--ink) 1px,transparent 1.3px);background-size:7px 7px}
 
-header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-top:18px;padding-bottom:18px}
-.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.01em}
-.logo svg{width:34px;height:34px}
-nav{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:2px}
-nav button{border:0;background:transparent;color:var(--muted);font-size:16px;font-weight:600;min-height:42px;padding:0 18px;border-radius:10px;cursor:pointer}
-nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:14px}
+.logo{font-weight:900;font-size:22px;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.logo svg{width:26px;height:30px}
+nav{display:flex;gap:6px}
+nav button{border:2.5px solid var(--ink);background:var(--paper);font-weight:700;font-size:16px;min-height:44px;padding:0 16px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start;padding-bottom:28px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;align-items:start;padding-bottom:24px}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
-[data-view]{display:none}
-body[data-v=discover] [data-view=discover],body[data-v=rush] [data-view=rush],body[data-v=pieces] [data-view=pieces]{display:block}
+[data-view]{display:none!important}
+body[data-v=discover] [data-view=discover],body[data-v=rush] [data-view=rush],body[data-v=pieces] [data-view=pieces]{display:block!important}
+body[data-v=rush] .side-r[data-view=rush],body[data-v=pieces] .side-r[data-view=pieces]{display:flex!important}
+.pnl{border:3px solid var(--ink);background:var(--paper);overflow:hidden}
 
-.inst{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
-.prompt{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:18px 22px 14px;min-height:84px}
-.say{margin:0;font-size:clamp(18px,2.2vw,22px);font-weight:600;line-height:1.3;max-width:62ch}
-.say small{display:block;font-size:15px;font-weight:400;color:var(--muted);margin-top:4px}
-.rule{margin:0 22px 4px;padding:10px 14px;border-radius:12px;background:var(--acc2);color:var(--ink);font-size:15px}
-.stats{display:flex;gap:22px;color:var(--muted);font-size:13px}
-.stats b{display:block;font-size:26px;font-weight:700;color:var(--ink);line-height:1}
-.bar{height:4px;background:var(--line)}
-.bar div{height:100%;background:var(--acc);transform-origin:left;transform:scaleX(1)}
-.acts{display:flex;gap:8px}
-.btn{font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.say{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end;padding:14px 16px 12px}
+#pip{flex:none;width:74px;height:84px}
+#pip .mo{display:none}
+#pip[data-m=idle] .m-idle,#pip[data-m=happy] .m-happy,#pip[data-m=hmm] .m-hmm{display:inline}
+#pip[data-m=happy] .body{transform:translateY(-4px)}
+#pip .body{transition:transform .15s}
+#pip[data-m=hmm] .q{display:inline}#pip .q{display:none}
+.bubble{position:relative;flex:1 1 300px;background:var(--paper);border:2.5px solid var(--ink);border-radius:22px;padding:12px 18px;margin-left:8px}
+.bubble::before{content:"";position:absolute;left:-16px;bottom:16px;border:9px solid transparent;border-right:16px solid var(--ink);border-left:0}
+.bubble::after{content:"";position:absolute;left:-11px;bottom:18px;border:7px solid transparent;border-right:12px solid var(--paper);border-left:0}
+.bubble p{margin:0;font-weight:700;font-size:clamp(17px,2.1vw,21px);line-height:1.35}
+.bubble small{display:block;font-size:14px;font-weight:500;color:var(--grey);margin-top:4px}
+.side-r{display:flex;gap:8px;align-items:center;margin-left:auto}
+.stats{display:flex;gap:6px}
+.stats span{background:var(--paper);border:2.5px solid var(--ink);padding:4px 10px;font-size:12px;font-weight:700;text-align:center;min-width:64px}
+.stats b{display:block;font-size:24px;font-weight:900;line-height:1.05}
+.btn{border:2.5px solid var(--ink);background:var(--paper);font-weight:700;font-size:15px;min-height:44px;padding:0 14px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.go{background:var(--acc);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
+.rule{border-top:3px solid var(--ink);padding:10px 16px;background:var(--hl);font-weight:700;font-size:15px}
 
-.sheet{background:#fff;padding:6px 18px 2px;border-top:1px solid var(--line)}
+.sheets{position:relative;border-top:3px solid var(--ink);background:var(--paper)}
+.sheet{padding:4px 16px 0}
+.bar{height:6px;background:#e6e6e6}
+.bar div{height:100%;background:var(--ink);transform-origin:left}
+#burst{position:absolute;right:16px;top:8px;width:132px;pointer-events:none;opacity:0;transform:scale(.6) rotate(-8deg);transition:opacity .15s,transform .2s}
+#burst.pop{opacity:1;transform:scale(1) rotate(-4deg)}
 .stf{display:block;width:100%;height:auto;max-height:min(180px,24vh);margin:0 auto}
-.stf line.l,.stf .ld{stroke:#a6a6ae;stroke-width:1.2}
-.stf .clef{font-family:'Noto Music',serif;font-size:64px;fill:#16161a}
+.stf line.l,.stf .ld{stroke:#a6a6a6;stroke-width:1.2}
+.stf .clef{font-family:'Noto Music',serif;font-size:64px;fill:var(--ink)}
 .stf .acc{font-family:'Noto Music',serif;font-size:26px;fill:currentColor;text-anchor:middle}
-.stf g{color:#16161a}
+.stf g{color:var(--ink)}
 .stf g ellipse{fill:currentColor}
 .stf g .stem{stroke:currentColor;stroke-width:1.8}
 .stf g.cur{color:var(--acc)}
-.stf g.done{color:var(--ok)}
+.stf g.done{color:var(--ink);opacity:.45}
 .stf g.old{opacity:.3}
-.stf g.play{color:#2563eb}
-.stf .lab{font:600 15px Outfit,sans-serif;text-anchor:middle;fill:#8a8a93}
+.stf g.play{color:var(--acc);opacity:1}
+.stf .lab{font:700 15px 'Zen Kaku Gothic New',sans-serif;text-anchor:middle;fill:var(--grey)}
 .stf g.cur .lab{fill:var(--acc)}
 .stf .halo{fill:var(--acc);opacity:.12}
 .scroll{overflow-x:auto;scroll-behavior:smooth}
 
-.kbs{overflow-x:auto;background:var(--bed);padding-top:10px;scroll-behavior:smooth;scrollbar-color:#444 var(--bed)}
+.kbs{overflow-x:auto;background:var(--ink);padding-top:6px;border-top:3px solid var(--ink);scroll-behavior:smooth;scrollbar-color:#555 var(--ink)}
 #kb{position:relative;display:flex;width:max(100%,1624px);height:clamp(210px,26vw,250px);user-select:none;-webkit-user-select:none;touch-action:none}
-#kb .w{flex:1;background:linear-gradient(#fbfbfa 0%,#fff 70%,#ecebe8 100%);border:0;border-right:1px solid #c9c8c4;border-radius:0 0 7px 7px;box-shadow:inset 0 -6px 0 #e2e1dd;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 2px 14px;font:600 clamp(15px,2vw,20px) Outfit,sans-serif;color:transparent;cursor:pointer}
-#kb.names .w{color:#55555e}
-#kb .w small{font:600 11px Outfit,sans-serif;color:var(--acc);text-transform:none}
-#kb .w.c{box-shadow:inset 0 -6px 0 var(--acc)}
-#kb .ms{display:none;width:min(100%,42px);height:auto;color:#16161a}
+#kb .w{flex:1;background:var(--paper);border:0;border-right:2px solid var(--ink);border-radius:0 0 5px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 2px 12px;font:900 clamp(15px,2vw,20px) 'Zen Kaku Gothic New',sans-serif;color:transparent;cursor:pointer}
+#kb.names .w{color:var(--ink)}
+#kb .w small{font:700 11px 'Zen Kaku Gothic New',sans-serif;color:var(--acc)}
+#kb .w.c{background:linear-gradient(transparent 82%,#ffd6e3 82%),var(--paper)}
+#kb .ms{display:none;width:min(100%,42px);height:auto;color:var(--ink)}
 #kb.staffs .ms{display:block}
-#kb .ms line{stroke:#c9c9cf;stroke-width:1.2}
+#kb .ms line{stroke:#c4c4c4;stroke-width:1.2}
 #kb .ms ellipse{fill:currentColor}
-#kb .b{position:absolute;top:0;height:38%;background:linear-gradient(#3a3a42,#16161a 85%,#2a2a30);border:0;border-radius:0 0 6px 6px;box-shadow:0 4px 6px rgba(0,0,0,.35),inset 0 -5px 0 #050507;z-index:2;cursor:pointer;padding:0}
-#kb .w.down{background:#ffd9e5}#kb .b.down{background:#7d1838}
-#kb .w.good{background:#c9f3e4}#kb .b.good{background:#0c6f53}
-#kb .w.hint{background:#ffe9a8;color:#16161a}#kb .b.hint{background:#a07800}
-.kbnav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px 4px;background:var(--bed)}
-.kbnav button{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;min-height:52px;padding:0 20px;border-radius:14px;border:0;cursor:pointer}
-.kbnav .arr{background:#ececf0;color:#16161a}
+#kb .b{position:absolute;top:0;height:38%;background:var(--ink);border:0;border-radius:0 0 4px 4px;box-shadow:inset 0 -6px 0 #333;z-index:2;cursor:pointer;padding:0}
+#kb .w.down{background:#ececec}#kb .b.down{background:#444}
+#kb .w.good{background:var(--acc);color:#fff}#kb .b.good{background:var(--acc)}
+#kb .w.hint{background:var(--hl)}#kb .b.hint{background:#c9b800}
+.kbnav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-top:3px solid var(--ink);background:var(--paper)}
+.kbnav button{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:900;min-height:50px;padding:0 16px;cursor:pointer;background:var(--paper);border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.kbnav button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
 .kbnav .arr svg{width:22px;height:22px}
-.kbnav .mid{background:transparent;color:#ff6b95;border:1px solid #3a3a42}
-@media(max-width:480px){.kbnav button{padding:0 12px;font-size:15px}}
-.kbbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 18px 14px;background:var(--bed);color:#a7a7b0;font-size:14px}
-.kbbar .btn{background:#222228;border-color:#32323a;color:#ececf0;min-height:40px;padding:0 14px;font-size:14px}
-.seg{display:inline-flex;background:#222228;border-radius:12px;padding:3px}
-.seg button{border:0;background:transparent;color:#a7a7b0;font-size:14px;font-weight:600;min-height:38px;padding:0 12px;border-radius:9px;cursor:pointer}
-.seg button[aria-pressed=true]{background:#ececf0;color:#16161a}
+.kbnav .mid{box-shadow:none;border-color:transparent;border-bottom:3px solid var(--acc);min-height:40px;padding:0 6px;font-weight:700}
+@media(max-width:480px){.kbnav button{padding:0 10px;font-size:15px}}
+.kbbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:0 14px 14px;background:var(--paper);color:var(--grey);font-size:14px}
+.seg{display:inline-flex;border:2.5px solid var(--ink)}
+.seg button{border:0;border-right:2px solid var(--ink);background:var(--paper);font-size:14px;font-weight:700;min-height:40px;padding:0 12px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.kbbar .btn{min-height:40px;box-shadow:none;font-size:14px}
 #mstat{flex-basis:100%}
 
-.panel{display:grid;gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.card h2{font-size:15px;font-weight:600;color:var(--muted);margin-bottom:10px}
-.quests{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.quests li{display:flex;gap:12px;align-items:center;padding:9px 8px;border-radius:10px;color:var(--muted)}
-.quests li.now{background:var(--acc2);color:var(--ink);font-weight:600}
-.quests li.ok{color:var(--ink)}
-.quests i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font:600 12px Outfit,sans-serif}
-.quests li.now i{border-color:var(--acc);color:var(--acc)}
-.quests li.ok i{background:var(--ok);border-color:var(--ok);color:#fff}
-.code{display:grid;gap:10px}
-.code div{font-size:14px;color:var(--muted)}
-.code b{display:block;font-size:24px;font-weight:700;letter-spacing:.14em;color:var(--ink)}
-.lv,.pl{display:grid;gap:6px}
-.lv button,.pl button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:48px}
-.lv button[aria-pressed=true],.pl button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.lv b,.pl b{display:block;font-weight:600}
-.lv span,.pl small{color:var(--muted);font-size:14px}
-.pl button:disabled{opacity:.5;cursor:not-allowed}
-.pl em{font-style:normal;font-size:12px;font-weight:600;color:var(--ok);flex:none}
-.card .go{width:100%;margin-top:10px}
+.panel{display:grid;gap:12px}
+.card{padding:14px}
+.card h2{margin:0 0 10px;font-size:14px;font-weight:900;letter-spacing:.06em}
+.quests{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.quests li{display:flex;gap:10px;align-items:center;font-weight:500;color:#8a8a8a}
+.quests i{width:26px;height:26px;border:2px solid currentColor;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;flex:none}
+.quests li.ok{color:var(--ink)}.quests li.ok i{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.quests li.now{color:var(--ink);font-weight:700}.quests li.now i{border-color:var(--acc);color:var(--acc)}
+.secretw{padding:10px}
+.secret{background:var(--paper);border:2.5px solid var(--ink);padding:12px}
+.secret div{font-size:14px;color:var(--grey)}
+.secret b{display:block;font-size:24px;font-weight:900;letter-spacing:.18em;color:var(--ink)}
+.secret h2{margin:0 0 6px;font-size:14px;font-weight:900;letter-spacing:.06em}
+.lv,.pl{display:grid;gap:8px}
+.lv button,.pl button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font:inherit;background:var(--paper);border:2px solid var(--ink);padding:9px 12px;cursor:pointer;min-height:48px}
+.lv button[aria-pressed=true],.pl button[aria-pressed=true]{box-shadow:4px 4px 0 var(--acc)}
+.lv b,.pl b{display:block;font-weight:900}
+.lv span,.pl small{color:var(--grey);font-size:14px}
+.lv small{font-weight:700;font-size:13px}
+.pl button:disabled{border-style:dashed;color:#999;cursor:not-allowed}
+.pl em{font-style:normal;font-size:12px;font-weight:900;color:var(--acc);flex:none}
+.card .go{width:100%;margin-top:12px}
 
-footer .wrap{padding-bottom:32px}
-details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px}
-summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;color:var(--muted)}
-details p{color:var(--muted);margin:0 0 8px}
-#log{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:12px;padding:12px;max-height:240px;overflow:auto;margin:0 0 10px}
+footer .wrap{padding-bottom:30px}
+details{border:3px solid var(--ink);background:var(--paper);padding:2px 14px}
+summary{cursor:pointer;font-weight:700;min-height:46px;display:flex;align-items:center}
+details p{color:var(--grey);margin:0 0 8px}
+#log{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--page);padding:12px;max-height:240px;overflow:auto;margin:0 0 10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:14px}
 .shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@media(prefers-reduced-motion:reduce){.shake{animation:none}.scroll,.kbs{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.scroll,.kbs{scroll-behavior:auto}#burst,#pip .body{transition:none}}
 </style>
 </head>
 <body data-v="discover">
 <header><div class="wrap">
-  <div class="logo"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ff2e6e"/><path d="M14 23.5V9.5l10-2.5v13" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="11.5" cy="23.5" rx="3.6" ry="2.7" fill="#fff"/><ellipse cx="21.5" cy="20.5" rx="3.6" ry="2.7" fill="#fff"/></svg>Note Quest</div>
+  <div class="logo"><svg viewBox="0 0 26 30" aria-hidden="true"><line x1="19" y1="22" x2="19" y2="3" stroke="#111" stroke-width="3" stroke-linecap="round"/><ellipse cx="11.5" cy="23" rx="9" ry="6.5" transform="rotate(-18 11.5 23)" fill="#111"/><circle cx="21" cy="5" r="2.6" fill="#ff2e6e"/></svg>NOTE QUEST</div>
   <nav aria-label="Stations">
     <button id="t-discover" data-v="discover" aria-pressed="true">Discover</button>
     <button id="t-rush" data-v="rush" aria-pressed="false">Note Rush</button>
-    <button id="t-pieces" data-v="pieces" aria-pressed="false">Real pieces</button>
+    <button id="t-pieces" data-v="pieces" aria-pressed="false">Pieces</button>
   </nav>
 </div></header>
 
 <main class="wrap stage">
-  <section class="inst" aria-label="Music and piano">
-    <div data-view="discover">
-      <div class="prompt"><p class="say" id="d-say"></p></div>
-      <div class="rule" id="d-rule" hidden></div>
+  <section class="pnl" aria-label="Music and piano">
+    <div class="say tone">
+      <svg id="pip" data-m="idle" viewBox="0 0 80 92" role="img" aria-label="Pip">
+        <g class="body">
+          <line x1="58" y1="52" x2="58" y2="8" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+          <path d="M58 8c8 6 16 10 14 22" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="36" cy="60" rx="26" ry="20" transform="rotate(-18 36 60)" fill="#111"/>
+          <ellipse cx="28" cy="58" rx="5" ry="6.5" fill="#fff"/><ellipse cx="44" cy="53" rx="5" ry="6.5" fill="#fff"/>
+          <circle cx="29" cy="59" r="2.6" fill="#111"/><circle cx="45" cy="54" r="2.6" fill="#111"/>
+          <circle cx="27.5" cy="57" r="1" fill="#fff"/><circle cx="43.5" cy="52" r="1" fill="#fff"/>
+          <path class="mo m-idle" d="M31 70q7 3 13-2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          <path class="mo m-happy" d="M29 67q8 9 17-3z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+          <path class="mo m-hmm" d="M32 70l11-3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="20" cy="68" rx="4" ry="2.4" fill="#ff2e6e" opacity=".85"/>
+        </g>
+        <text class="q" x="70" y="52" font-family="Zen Kaku Gothic New" font-weight="900" font-size="20" fill="#ff2e6e">?</text>
+      </svg>
+      <div class="bubble">
+        <div data-view="discover"><p id="d-say"></p></div>
+        <div data-view="rush"><p id="r-say"></p></div>
+        <div data-view="pieces"><p id="p-say"></p></div>
+      </div>
+      <div class="side-r" data-view="rush"><div class="stats"><span>Score<b id="r-score">0</b></span><span>Streak<b id="r-streak">0</b></span><span>Best<b id="r-best">0</b></span></div></div>
+      <div class="side-r" data-view="pieces"><button class="btn" id="p-hear">Hear it</button> <button class="btn" id="p-again">Start over</button></div>
     </div>
-    <div data-view="rush">
-      <div class="prompt"><p class="say" id="r-say"></p><div class="stats"><span>Score<b id="r-score">0</b></span><span>Streak<b id="r-streak">0</b></span><span>Best<b id="r-best">0</b></span></div></div>
-    </div>
-    <div data-view="pieces">
-      <div class="prompt"><p class="say" id="p-say"></p><div class="acts"><button class="btn" id="p-hear">Hear it</button><button class="btn" id="p-again">Start over</button></div></div>
-    </div>
+    <div data-view="discover"><div class="rule" id="d-rule" hidden></div></div>
 
-    <div class="sheet" data-view="discover"><div id="d-staff"></div></div>
-    <div data-view="rush"><div class="bar"><div id="r-bar"></div></div><div class="sheet" id="r-card"><div id="r-staff"></div></div></div>
-    <div class="sheet" data-view="pieces"><div class="scroll" id="p-scroll"><div id="p-staff"></div></div></div>
+    <div class="sheets">
+      <div class="sheet" data-view="discover"><div id="d-staff"></div></div>
+      <div data-view="rush"><div class="bar"><div id="r-bar"></div></div><div class="sheet" id="r-card"><div id="r-staff"></div></div></div>
+      <div class="sheet" data-view="pieces"><div class="scroll" id="p-scroll"><div id="p-staff"></div></div></div>
+      <svg id="burst" viewBox="0 0 132 76" aria-hidden="true"><polygon points="66,2 77,20 101,9 97,31 128,33 104,46 119,68 90,59 79,74 66,57 51,74 42,57 13,68 28,46 4,33 35,31 31,9 55,20" fill="#ff2e6e" stroke="#111" stroke-width="2.5"/><text id="burst-t" x="66" y="45" text-anchor="middle" font-family="Zen Kaku Gothic New" font-weight="900" font-size="18" fill="#fff">NICE!</text></svg>
+    </div>
 
     <div class="kbs" id="kbs"><div id="kb" class="names staffs" aria-label="Piano keyboard"></div></div>
-    <div class="kbnav"><button class="arr" id="kl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lower notes</button><button class="mid" id="kc">Middle C</button><button class="arr" id="kh">Higher notes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="kbnav"><button class="arr" id="kl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Lower notes</button><button class="mid" id="kc">Middle C</button><button class="arr" id="kh">Higher notes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="kbbar">
-      <span class="seg" id="lab" role="group" aria-label="What the keys show"><button data-k="2" aria-pressed="true">Staff and letter</button><button data-k="3" aria-pressed="false">Staff</button><button data-k="1" aria-pressed="false">Letter</button><button data-k="0" aria-pressed="false">Blank</button></span>
-            <button class="btn" id="midi">MIDI keyboard</button>
+      <span class="seg" id="lab" role="group" aria-label="What the keys show"><button data-k="2" aria-pressed="true">Staff + letter</button><button data-k="3" aria-pressed="false">Staff</button><button data-k="1" aria-pressed="false">Letter</button><button data-k="0" aria-pressed="false">Blank</button></span>
+      <button class="btn" id="midi">MIDI keyboard</button>
       <span id="mstat">Computer keys: A S D F G H J K play C to C. Z and X change octave.</span>
     </div>
   </section>
 
   <aside class="panel">
-    <div data-view="discover">
-      <div class="card"><h2>Quests</h2><ul class="quests" id="d-list"></ul></div>
-    </div>
-    <div class="card" data-view="discover" id="d-code" hidden>
-      <h2>The code you cracked</h2>
-      <div class="code"><div>Lines, bottom to top<b>E G B D F</b>Every Good Boy Does Fine</div><div>Spaces, bottom to top<b>F A C E</b>The spaces spell FACE</div></div>
-    </div>
-    <div class="card" data-view="rush"><h2>Level</h2><div class="lv" id="r-lv"></div><button class="btn go" id="r-go">Start 60 seconds</button></div>
-    <div class="card" data-view="pieces"><h2>Pieces</h2><div class="pl" id="p-list"></div></div>
+    <div class="pnl card" data-view="discover"><h2>QUESTS</h2><ul class="quests" id="d-list"></ul></div>
+    <div class="pnl tone secretw" data-view="discover"><div class="secret"><h2>SECRET CODE</h2>
+      <div id="d-lock">Letters hide on the lines and in the spaces. Finish the quests to crack them.<b>? ? ? ? ?</b></div>
+      <div id="d-code" hidden><div>Lines, bottom to top<b>E G B D F</b>Every Good Boy Does Fine</div><div style="margin-top:8px">Spaces, bottom to top<b>F A C E</b>They spell FACE</div></div>
+    </div></div>
+    <div class="pnl card" data-view="rush"><h2>LEVEL</h2><div class="lv" id="r-lv"></div><button class="btn go" id="r-go">Start 60 seconds</button></div>
+    <div class="pnl card" data-view="pieces"><h2>PIECES</h2><div class="pl" id="p-list"></div></div>
   </aside>
 </main>
 
@@ -289,6 +321,10 @@ function press(m,ext){
   H[view](m);
 }
 
+/* ---------- Pip and reward moments ---------- */
+const pipEl=$('#pip'),burst=$('#burst');let moodT,burstT;
+function mood(m){pipEl.dataset.m=m;clearTimeout(moodT);moodT=setTimeout(()=>pipEl.dataset.m='idle',1100)}
+function cheer(t){$('#burst-t').textContent=t;$('#burst-t').setAttribute('font-size',t.length>8?13:18);burst.classList.add('pop');mood('happy');clearTimeout(burstT);burstT=setTimeout(()=>burst.classList.remove('pop'),1100)}
 /* ---------- Discover ---------- */
 const QUESTS=[
  {t:'Climb the ladder',q:'Play five white keys in a row, going right. Watch the staff. What do the notes do?',
@@ -313,7 +349,7 @@ function dRender(){
   $('#d-staff').innerHTML=staff(tr,{labels:true,dx:44,cls:tr.map((_,i)=>i===tr.length-1?'cur':'old'),label:'Notes you played'});
   $('#d-list').innerHTML=QUESTS.map((q,i)=>`<li class="${i<qi?'ok':i===qi?'now':''}"><i>${i<qi?'✓':i+1}</i>${q.t}</li>`).join('');
   $('#d-say').innerHTML=qi<QUESTS.length?QUESTS[qi].q:'All quests done! Try Note Rush next.<small>You can still play here and watch the notes move.</small>';
-  $('#d-code').hidden=qi<QUESTS.length;
+  $('#d-code').hidden=qi<QUESTS.length;$('#d-lock').hidden=qi>=QUESTS.length;
 }
 function dPress(m){
   if(m<57||m>88)return;
@@ -322,7 +358,7 @@ function dPress(m){
   if(qi<QUESTS.length&&QUESTS[qi].ok(hist)){
     S.quests++;save();log(`Discover: finished quest "${QUESTS[qi].t}"`);
     const r=$('#d-rule');r.hidden=false;r.textContent=QUESTS[qi].r;
-    mark(m,'good',500);
+    mark(m,'good',500);cheer(qi===QUESTS.length-1?'CRACKED!':'YES!');
   }
   dRender();
 }
@@ -366,7 +402,7 @@ function rStop(){
   const avg=R.times.length?(R.times.reduce((a,b)=>a+b,0)/R.times.length/1000).toFixed(1):'-';
   const worst=Object.entries(R.missed).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
   const nb=R.score>(S.best[R.lvl]||0);
-  if(nb)S.best[R.lvl]=R.score;
+  if(nb){S.best[R.lvl]=R.score;cheer('NEW BEST!')}
   save();
   log(`Note Rush ${LEVELS[R.lvl].t}: score ${R.score}, ${acc}% right, ${avg}s per note, longest streak ${R.maxS}${worst.length?', tricky: '+worst.join(' '):''}`);
   $('#r-say').innerHTML=`${nb?'New best! ':''}You read ${R.score} notes, ${acc}% right on the first try.<small>${worst.length?'Notes to practise: '+worst.join(', ')+'. ':''}About ${avg} seconds per note.</small>`;
@@ -381,11 +417,11 @@ function rPress(m){
     if(R.tries===0){R.score++;R.streak++;R.times.push(performance.now()-R.t0)}else R.streak=0;
     R.maxS=Math.max(R.maxS,R.streak);
     if(R.streak>S.bestStreak){S.bestStreak=R.streak;save()}
-    mark(m,'good',300);
+    mark(m,'good',300);mood('happy');if(R.streak&&R.streak%5===0)cheer(R.streak+' IN A ROW!');
     $('#r-say').innerHTML=R.tries?`Yes, that is ${nameOf(R.target)}. Next one!`:['Yes!','Nice!','Got it!','Sharp eyes!'][R.score%4]+(R.streak>=5?` ${R.streak} in a row!`:'');
     rNext();
   }else{
-    R.tries++;R.miss++;R.streak=0;
+    R.tries++;R.miss++;R.streak=0;mood('hmm');
     const nm=nameOf(R.target);R.missed[nm]=(R.missed[nm]||0)+1;
     const card=$('#r-card');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
     if(R.tries>=2){mark(want,'hint',1400);$('#r-say').innerHTML=`It is ${nm}. Find the glowing key.`}
@@ -416,14 +452,14 @@ function pDraw(){
 function pReset(){
   const p=PIECES[P.i];
   if(view==='pieces')fit(...rangeOf(p.notes.map(midiOf)));Object.assign(P,{pos:0,miss:0,t0:0,playing:-1});
-  $('#p-say').innerHTML=`${p.t}. Read the orange note and play it.<small>${p.by}</small>`;
+  $('#p-say').innerHTML=`${p.t}. Read the pink note and play it.<small>${p.by}</small>`;
   pDraw();
 }
 function pPress(m){
   const p=PIECES[P.i];if(P.pos>=p.notes.length)return;
   if(!P.t0)P.t0=performance.now();
   if(m===midiOf(p.notes[P.pos])){
-    mark(m,'good',250);P.pos++;
+    mark(m,'good',250);P.pos++;mood('happy');if(P.pos>=p.notes.length)cheer('BRAVO!');
     if(P.pos>=p.notes.length){
       const secs=Math.round((performance.now()-P.t0)/1000);
       S.pieces[p.id]=(S.pieces[p.id]||0)+1;save();
@@ -431,7 +467,7 @@ function pPress(m){
       $('#p-say').innerHTML=`You read ${p.t}! ${P.miss?P.miss+' wrong keys':'No wrong keys'} in ${secs} seconds.<small>Tap Hear it to listen to what you just read.</small>`;
       pList();
     }else $('#p-say').innerHTML=`Note ${P.pos+1} of ${p.notes.length}.`;
-  }else{P.miss++;$('#p-say').innerHTML=`Note ${P.pos+1} of ${p.notes.length}. Look again: line or space? Step or skip from the last one?`}
+  }else{P.miss++;mood('hmm');$('#p-say').innerHTML=`Note ${P.pos+1} of ${p.notes.length}. Look again: line or space? Step or skip from the last one?`}
   pDraw();
 }
 let pT=[];
