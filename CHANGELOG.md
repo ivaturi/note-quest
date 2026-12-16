@@ -4,6 +4,7 @@ Newest first. Each release carries the same plain summary that goes on its GitHu
 
 ## Unreleased
 
+- No more UI jumps: the question area keeps one fixed height, so the staff and keyboard never move. When a step is solved, its answer, fact and Wonder question replace the question in place; long messages scroll inside the bubble ([#28](https://github.com/ivaturi/note-quest/issues/28)).
 - Published on GitHub Pages: the live app at https://ivaturi.github.io/note-quest/ (from `main`) and a preview of the pull request under review at https://ivaturi.github.io/note-quest/dev/ ([#18](https://github.com/ivaturi/note-quest/issues/18)). The preview saves progress separately from the live app.
 
 ## v0.1 (pending acceptance, 2026-12-16)

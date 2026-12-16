@@ -38,6 +38,7 @@ Each one traces back to a line in the persona.
 8. **Connect every idea to real music**, classical in full, K-pop only through beat, tempo and key. *(Loves K-pop; copyright.)*
 9. **Every prompt can be answered by tapping.** No dead ends, no forced typing. *(Device.)*
 10. **Fits one screen on the target device.** *(Device.)*
+11. **Nothing jumps.** The staff and keyboard never move when a message, answer or hint appears; new content swaps in place inside space that is already reserved. *(Abhi, 2026-12-16.)*
 
 ## Vocabulary
 
