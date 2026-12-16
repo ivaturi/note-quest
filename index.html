@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Note Quest</title>
+<meta name="claude:search" content="A sight-reading game for young piano learners, with a large scrollable on-screen piano centred on Middle C whose keys can show each note on a tiny staff. Players discover how the treble staff works by pressing keys, race to read notes in a timed game, then read and play real melodies like Twinkle Twinkle, Ode to Joy, Minuet in G and Für Elise. Clean modern music-app look: a white sheet of music sitting right on top of a glossy piano. Similar to note-reading trainers and music theory games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ef,#0f0f12);--card:light-dark(#ffffff,#1a1a1f);--line:light-dark(#e4e2dd,#2b2b33);--ink:light-dark(#16161a,#f1f1f4);--muted:light-dark(#6b6b74,#9d9da8);--acc:#ff2e6e;--acc2:light-dark(#ffe3ec,#3a1522);--ok:#13a97f;--bed:#141418}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;font-weight:600;line-height:1.1}
+button{font-family:inherit}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px)}
+
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-top:18px;padding-bottom:18px}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.logo svg{width:34px;height:34px}
+nav{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:2px}
+nav button{border:0;background:transparent;color:var(--muted);font-size:16px;font-weight:600;min-height:42px;padding:0 18px;border-radius:10px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start;padding-bottom:28px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+[data-view]{display:none}
+body[data-v=discover] [data-view=discover],body[data-v=rush] [data-view=rush],body[data-v=pieces] [data-view=pieces]{display:block}
+
+.inst{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.35)}
+.prompt{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:18px 22px 14px;min-height:84px}
+.say{margin:0;font-size:clamp(18px,2.2vw,22px);font-weight:600;line-height:1.3;max-width:62ch}
+.say small{display:block;font-size:15px;font-weight:400;color:var(--muted);margin-top:4px}
+.rule{margin:0 22px 4px;padding:10px 14px;border-radius:12px;background:var(--acc2);color:var(--ink);font-size:15px}
+.stats{display:flex;gap:22px;color:var(--muted);font-size:13px}
+.stats b{display:block;font-size:26px;font-weight:700;color:var(--ink);line-height:1}
+.bar{height:4px;background:var(--line)}
+.bar div{height:100%;background:var(--acc);transform-origin:left;transform:scaleX(1)}
+.acts{display:flex;gap:8px}
+.btn{font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+
+.sheet{background:#fff;padding:6px 18px 2px;border-top:1px solid var(--line)}
+.stf{display:block;width:100%;height:auto;max-height:min(180px,24vh);margin:0 auto}
+.stf line.l,.stf .ld{stroke:#a6a6ae;stroke-width:1.2}
+.stf .clef{font-family:'Noto Music',serif;font-size:64px;fill:#16161a}
+.stf .acc{font-family:'Noto Music',serif;font-size:26px;fill:currentColor;text-anchor:middle}
+.stf g{color:#16161a}
+.stf g ellipse{fill:currentColor}
+.stf g .stem{stroke:currentColor;stroke-width:1.8}
+.stf g.cur{color:var(--acc)}
+.stf g.done{color:var(--ok)}
+.stf g.old{opacity:.3}
+.stf g.play{color:#2563eb}
+.stf .lab{font:600 15px Outfit,sans-serif;text-anchor:middle;fill:#8a8a93}
+.stf g.cur .lab{fill:var(--acc)}
+.stf .halo{fill:var(--acc);opacity:.12}
+.scroll{overflow-x:auto;scroll-behavior:smooth}
+
+.kbs{overflow-x:auto;background:var(--bed);padding-top:10px;scroll-behavior:smooth;scrollbar-color:#444 var(--bed)}
+#kb{position:relative;display:flex;width:max(100%,1624px);height:clamp(210px,26vw,250px);user-select:none;-webkit-user-select:none;touch-action:none}
+#kb .w{flex:1;background:linear-gradient(#fbfbfa 0%,#fff 70%,#ecebe8 100%);border:0;border-right:1px solid #c9c8c4;border-radius:0 0 7px 7px;box-shadow:inset 0 -6px 0 #e2e1dd;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 2px 14px;font:600 clamp(15px,2vw,20px) Outfit,sans-serif;color:transparent;cursor:pointer}
+#kb.names .w{color:#55555e}
+#kb .w small{font:600 11px Outfit,sans-serif;color:var(--acc);text-transform:none}
+#kb .w.c{box-shadow:inset 0 -6px 0 var(--acc)}
+#kb .ms{display:none;width:min(100%,42px);height:auto;color:#16161a}
+#kb.staffs .ms{display:block}
+#kb .ms line{stroke:#c9c9cf;stroke-width:1.2}
+#kb .ms ellipse{fill:currentColor}
+#kb .b{position:absolute;top:0;height:38%;background:linear-gradient(#3a3a42,#16161a 85%,#2a2a30);border:0;border-radius:0 0 6px 6px;box-shadow:0 4px 6px rgba(0,0,0,.35),inset 0 -5px 0 #050507;z-index:2;cursor:pointer;padding:0}
+#kb .w.down{background:#ffd9e5}#kb .b.down{background:#7d1838}
+#kb .w.good{background:#c9f3e4}#kb .b.good{background:#0c6f53}
+#kb .w.hint{background:#ffe9a8;color:#16161a}#kb .b.hint{background:#a07800}
+.kbnav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px 4px;background:var(--bed)}
+.kbnav button{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;min-height:52px;padding:0 20px;border-radius:14px;border:0;cursor:pointer}
+.kbnav .arr{background:#ececf0;color:#16161a}
+.kbnav .arr svg{width:22px;height:22px}
+.kbnav .mid{background:transparent;color:#ff6b95;border:1px solid #3a3a42}
+@media(max-width:480px){.kbnav button{padding:0 12px;font-size:15px}}
+.kbbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 18px 14px;background:var(--bed);color:#a7a7b0;font-size:14px}
+.kbbar .btn{background:#222228;border-color:#32323a;color:#ececf0;min-height:40px;padding:0 14px;font-size:14px}
+.seg{display:inline-flex;background:#222228;border-radius:12px;padding:3px}
+.seg button{border:0;background:transparent;color:#a7a7b0;font-size:14px;font-weight:600;min-height:38px;padding:0 12px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#ececf0;color:#16161a}
+#mstat{flex-basis:100%}
+
+.panel{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h2{font-size:15px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.quests{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.quests li{display:flex;gap:12px;align-items:center;padding:9px 8px;border-radius:10px;color:var(--muted)}
+.quests li.now{background:var(--acc2);color:var(--ink);font-weight:600}
+.quests li.ok{color:var(--ink)}
+.quests i{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font:600 12px Outfit,sans-serif}
+.quests li.now i{border-color:var(--acc);color:var(--acc)}
+.quests li.ok i{background:var(--ok);border-color:var(--ok);color:#fff}
+.code{display:grid;gap:10px}
+.code div{font-size:14px;color:var(--muted)}
+.code b{display:block;font-size:24px;font-weight:700;letter-spacing:.14em;color:var(--ink)}
+.lv,.pl{display:grid;gap:6px}
+.lv button,.pl button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:48px}
+.lv button[aria-pressed=true],.pl button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.lv b,.pl b{display:block;font-weight:600}
+.lv span,.pl small{color:var(--muted);font-size:14px}
+.pl button:disabled{opacity:.5;cursor:not-allowed}
+.pl em{font-style:normal;font-size:12px;font-weight:600;color:var(--ok);flex:none}
+.card .go{width:100%;margin-top:10px}
+
+footer .wrap{padding-bottom:32px}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px}
+summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center;color:var(--muted)}
+details p{color:var(--muted);margin:0 0 8px}
+#log{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:12px;padding:12px;max-height:240px;overflow:auto;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:14px}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}.scroll,.kbs{scroll-behavior:auto}}
+</style>
+</head>
+<body data-v="discover">
+<header><div class="wrap">
+  <div class="logo"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#ff2e6e"/><path d="M14 23.5V9.5l10-2.5v13" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="11.5" cy="23.5" rx="3.6" ry="2.7" fill="#fff"/><ellipse cx="21.5" cy="20.5" rx="3.6" ry="2.7" fill="#fff"/></svg>Note Quest</div>
+  <nav aria-label="Stations">
+    <button id="t-discover" data-v="discover" aria-pressed="true">Discover</button>
+    <button id="t-rush" data-v="rush" aria-pressed="false">Note Rush</button>
+    <button id="t-pieces" data-v="pieces" aria-pressed="false">Real pieces</button>
+  </nav>
+</div></header>
+
+<main class="wrap stage">
+  <section class="inst" aria-label="Music and piano">
+    <div data-view="discover">
+      <div class="prompt"><p class="say" id="d-say"></p></div>
+      <div class="rule" id="d-rule" hidden></div>
+    </div>
+    <div data-view="rush">
+      <div class="prompt"><p class="say" id="r-say"></p><div class="stats"><span>Score<b id="r-score">0</b></span><span>Streak<b id="r-streak">0</b></span><span>Best<b id="r-best">0</b></span></div></div>
+    </div>
+    <div data-view="pieces">
+      <div class="prompt"><p class="say" id="p-say"></p><div class="acts"><button class="btn" id="p-hear">Hear it</button><button class="btn" id="p-again">Start over</button></div></div>
+    </div>
+
+    <div class="sheet" data-view="discover"><div id="d-staff"></div></div>
+    <div data-view="rush"><div class="bar"><div id="r-bar"></div></div><div class="sheet" id="r-card"><div id="r-staff"></div></div></div>
+    <div class="sheet" data-view="pieces"><div class="scroll" id="p-scroll"><div id="p-staff"></div></div></div>
+
+    <div class="kbs" id="kbs"><div id="kb" class="names staffs" aria-label="Piano keyboard"></div></div>
+    <div class="kbnav"><button class="arr" id="kl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Lower notes</button><button class="mid" id="kc">Middle C</button><button class="arr" id="kh">Higher notes<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="kbbar">
+      <span class="seg" id="lab" role="group" aria-label="What the keys show"><button data-k="2" aria-pressed="true">Staff and letter</button><button data-k="3" aria-pressed="false">Staff</button><button data-k="1" aria-pressed="false">Letter</button><button data-k="0" aria-pressed="false">Blank</button></span>
+            <button class="btn" id="midi">MIDI keyboard</button>
+      <span id="mstat">Computer keys: A S D F G H J K play C to C. Z and X change octave.</span>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div data-view="discover">
+      <div class="card"><h2>Quests</h2><ul class="quests" id="d-list"></ul></div>
+    </div>
+    <div class="card" data-view="discover" id="d-code" hidden>
+      <h2>The code you cracked</h2>
+      <div class="code"><div>Lines, bottom to top<b>E G B D F</b>Every Good Boy Does Fine</div><div>Spaces, bottom to top<b>F A C E</b>The spaces spell FACE</div></div>
+    </div>
+    <div class="card" data-view="rush"><h2>Level</h2><div class="lv" id="r-lv"></div><button class="btn go" id="r-go">Start 60 seconds</button></div>
+    <div class="card" data-view="pieces"><h2>Pieces</h2><div class="pl" id="p-list"></div></div>
+  </aside>
+</main>
+
+<footer><div class="wrap">
+  <details id="gp">
+    <summary>For the grown-up: session summary</summary>
+    <p>Saved in this browser only. Copy it and paste it back to Claude after a test session.</p>
+    <div id="log"></div>
+    <div class="row"><button class="btn" id="copy">Copy summary</button><button class="btn" id="unlock">Unlock all pieces</button><button class="btn" id="reset">Reset progress</button><span id="cstat"></span></div>
+  </details>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const STEP=[0,2,4,5,7,9,11],LET='CDEFGAB';
+const mod=(a,b)=>((a%b)+b)%b;
+const N=s=>{const m=s.match(/^([A-G])(#?)(\d)$/);return{d:LET.indexOf(m[1])+7*(+m[3]-4),a:m[2]?1:0}};
+const midiOf=n=>60+12*Math.floor(n.d/7)+STEP[mod(n.d,7)]+n.a;
+const PCMAP=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]];
+const fromMidi=m=>{const[s,a]=PCMAP[mod(m,12)];return{d:s+7*(Math.floor(m/12)-5),a}};
+const nameOf=n=>LET[mod(n.d,7)]+(n.a?'♯':'');
+
+/* ---------- saved progress ---------- */
+const KEY='notequest.v1';
+let S={best:[0,0,0],bestStreak:0,quests:0,unlockAll:false,pieces:{},log:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(window.claude?.hot?.data?.S)Object.assign(S,window.claude.hot.data.S);
+window.claude?.hot?.snapshot?.(()=>({S}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const stamp=()=>{const d=new Date();return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
+const log=t=>{S.log.push(stamp()+'  '+t);S.log=S.log.slice(-80);save();renderLog()};
+
+/* ---------- sound ---------- */
+let ac;
+function tone(m,dur=1.3,when=0){
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime+when+0.01,f=440*2**((m-69)/12);
+    const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.32,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(9000,f*7);
+    [['triangle',1,1],['sine',2,0.35],['sine',3,0.12]].forEach(([ty,mu,am])=>{const o=ac.createOscillator();o.type=ty;o.frequency.value=f*mu;const og=ac.createGain();og.gain.value=am;o.connect(og).connect(lp);o.start(t);o.stop(t+dur+0.05)});
+    lp.connect(g).connect(ac.destination);
+  }catch(e){}
+}
+
+/* ---------- staff drawing ---------- */
+const GAP=16,BASE=134,yOf=d=>BASE-(d-2)*GAP/2;
+const ledger=(x,y)=>`<line class="ld" x1="${x-14}" x2="${x+14}" y1="${y}" y2="${y}"/>`;
+function head(n,x,cls,lab){
+  const y=yOf(n.d);let s='';
+  if(cls.includes('cur'))s+=`<circle class="halo" cx="${x}" cy="${y}" r="17"/>`;
+  for(let k=0;k>=n.d;k-=2)s+=ledger(x,yOf(k));
+  for(let k=12;k<=n.d;k+=2)s+=ledger(x,yOf(k));
+  if(n.a)s+=`<text class="acc" x="${x-21}" y="${y+8}">♯</text>`;
+  s+=n.d<6?`<line class="stem" x1="${x+7.4}" x2="${x+7.4}" y1="${y-1}" y2="${y-36}"/>`:`<line class="stem" x1="${x-7.4}" x2="${x-7.4}" y1="${y+1}" y2="${y+36}"/>`;
+  s+=`<ellipse cx="${x}" cy="${y}" rx="8.4" ry="5.9" transform="rotate(-20 ${x} ${y})"/>`;
+  if(lab)s+=`<text class="lab" x="${x}" y="188">${nameOf(n)}</text>`;
+  return `<g class="${cls}">${s}</g>`;
+}
+function staff(notes,o={}){
+  const x0=o.x0||96,dx=o.dx||46,W=o.W||Math.max(x0+notes.length*dx+16,460);
+  let s=`<svg class="stf" viewBox="0 0 ${W} 196" ${o.fixed?`width="${W}" style="width:${W}px"`:''} role="img" aria-label="${o.label||'Music staff'}">`;
+  for(const d of [2,4,6,8,10])s+=`<line class="l" x1="4" x2="${W-4}" y1="${yOf(d)}" y2="${yOf(d)}"/>`;
+  s+=`<text class="clef" x="14" y="${yOf(4)}">𝄞</text>`;
+  notes.forEach((n,i)=>{s+=head(n,o.xs?o.xs[i]:x0+i*dx+dx/2,(o.cls&&o.cls[i])||'',o.labels&&(!o.labIf||o.labIf(i)))});
+  return s+'</svg>';
+}
+
+function mini(n){const y=d=>70-(d-2)*4;let s='<svg class="ms" viewBox="0 15 40 78" aria-hidden="true">';for(const d of [2,4,6,8,10])s+=`<line x1="2" x2="38" y1="${y(d)}" y2="${y(d)}"/>`;for(let k=0;k>=n.d;k-=2)s+=`<line x1="10" x2="30" y1="${y(k)}" y2="${y(k)}" style="stroke:#8e8e96"/>`;for(let k=12;k<=n.d;k+=2)s+=`<line x1="10" x2="30" y1="${y(k)}" y2="${y(k)}" style="stroke:#8e8e96"/>`;return s+`<ellipse cx="20" cy="${y(n.d)}" rx="5.2" ry="3.7" transform="rotate(-20 20 ${y(n.d)})"/></svg>`}
+/* ---------- keyboard ---------- */
+const LO=36,HI=84,kb=$('#kb'),kbs=$('#kbs');
+{
+  let h='',w=0;
+  for(let m=LO;m<=HI;m++){const n=fromMidi(m);if(!n.a){h+=`<button class="w${m===60?' c':''}" data-m="${m}" aria-label="${m===60?'Middle C':nameOf(n)}">${n.d>=-2?mini(n):''}${m===60?'<small>Middle</small>':''}<span>${nameOf(n)}</span></button>`;w++}}
+  const ww=100/w;let wi=0;
+  for(let m=LO;m<=HI;m++){const n=fromMidi(m);if(!n.a){wi++;continue}h+=`<button class="b" data-m="${m}" aria-label="${nameOf(n)}" style="left:${(wi*ww-ww*.31).toFixed(3)}%;width:${(ww*.62).toFixed(3)}%"></button>`}
+  kb.innerHTML=h;
+}
+const keyEl=m=>kb.querySelector(`[data-m="${m}"]`);
+function kbAt(m){const b=keyEl(m);if(b)kbs.scrollLeft=b.offsetLeft+b.offsetWidth/2-kbs.clientWidth/2}
+let fitR=null;
+function fit(lo,hi){fitR=[lo,hi];let n=0;for(let m=lo;m<=hi;m++)if(!fromMidi(m).a)n++;const w=Math.min(90,kbs.clientWidth/(n+1.2));kb.style.width=(29*w).toFixed(1)+'px';const a=keyEl(lo),b=keyEl(hi);kbs.style.scrollBehavior='auto';kbs.scrollLeft=(a.offsetLeft+b.offsetLeft+b.offsetWidth)/2-kbs.clientWidth/2;kbs.style.scrollBehavior=''}
+function unfit(){fitR=null;kb.style.width=''}
+const rangeOf=ms=>[Math.min(...ms),Math.max(...ms)];
+addEventListener('resize',()=>{if(fitR)fit(...fitR)});
+const kw=()=>kb.querySelector('.w').offsetWidth;
+$('#kl').onclick=()=>kbs.scrollBy({left:-7*kw()});$('#kh').onclick=()=>kbs.scrollBy({left:7*kw()});$('#kc').onclick=()=>kbAt(60);
+function mark(m,c,ms){const b=keyEl(m);if(!b)return;b.classList.add(c);clearTimeout(b['t'+c]);b['t'+c]=setTimeout(()=>b.classList.remove(c),ms)}
+kb.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();press(+b.dataset.m)});
+kb.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)press(+b.dataset.m)});
+const KEYS={a:60,w:61,s:62,e:63,d:64,f:65,t:66,g:67,y:68,h:69,u:70,j:71,k:72,o:73,l:74,p:75,';':76,"'":77};
+let oct=0;
+document.addEventListener('keydown',e=>{
+  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea'))return;
+  const k=e.key.toLowerCase();
+  if(k==='z'){oct=Math.max(-12,oct-12);return}
+  if(k==='x'){oct=Math.min(12,oct+12);return}
+  if(k in KEYS){e.preventDefault();press(KEYS[k]+oct)}
+});
+function setLab(k){kb.classList.toggle('names',k===1||k===2);kb.classList.toggle('staffs',k===2||k===3);for(const b of document.querySelectorAll('#lab button'))b.setAttribute('aria-pressed',+b.dataset.k===k)}
+$('#lab').onclick=e=>{const b=e.target.closest('button');if(b)setLab(+b.dataset.k)};
+$('#midi').onclick=async()=>{
+  const st=$('#mstat');
+  try{
+    if(!navigator.requestMIDIAccess)throw 0;
+    const acc=await navigator.requestMIDIAccess();
+    const hook=()=>{let c=0;acc.inputs.forEach(i=>{c++;i.onmidimessage=ev=>{const[a,no,v]=ev.data;if((a&0xf0)===0x90&&v>0)press(no,true)}});
+      st.textContent=c?`MIDI keyboard connected (${c}). Play away.`:'No MIDI keyboard found. Plug one in and tap again.'};
+    hook();acc.onstatechange=hook;
+  }catch(e){st.textContent='MIDI is blocked in this browser view. Try Chrome or Edge, or use the on-screen keys.'}
+};
+
+let view='discover';
+function press(m,ext){
+  if(!ext)tone(m);
+  mark(m,'down',180);
+  H[view](m);
+}
+
+/* ---------- Discover ---------- */
+const QUESTS=[
+ {t:'Climb the ladder',q:'Play five white keys in a row, going right. Watch the staff. What do the notes do?',
+  ok:h=>{const l=h.slice(-5);return l.length===5&&l.every(n=>!n.a)&&l.every((n,i)=>!i||n.d===l[i-1].d+1)},
+  r:'Each white key to the right moves the note one step up: line, space, line, space. The staff is a ladder for sound. Higher on the page means higher sound.'},
+ {t:'Find Middle C',q:'One note is so low that it gets its own little line under the staff. Hunt for it!',
+  ok:h=>midiOf(h.at(-1))===60,r:'That is Middle C, right in the middle of the piano. Its short line is a ledger line. Middle C is your home base.'},
+ {t:'The bottom line',q:'Make a note sit exactly on the bottom line of the staff.',
+  ok:h=>midiOf(h.at(-1))===64,r:'E lives on the bottom line. It is two white keys up from Middle C.'},
+ {t:'Skip a key',q:'Play a white key, skip the next one, and play the one after. How does the note jump?',
+  ok:h=>{const[a,b]=h.slice(-2);return a&&b&&!a.a&&!b.a&&Math.abs(b.d-a.d)===2},
+  r:'A skip jumps from one line to the next line, or one space to the next space. Spotting skips makes reading much faster.'},
+ {t:'The G line',q:'The curly sign at the start is the treble clef. Its curl wraps around one line. Which note lives on that line?',
+  ok:h=>midiOf(h.at(-1))===67,r:'G! That is why it is also called the G clef: it marks where G lives, and you can count every other note from there.'},
+ {t:'The top line',q:'Last one: which note sits on the very top line?',
+  ok:h=>midiOf(h.at(-1))===77,r:'F. You have cracked the whole code. Here it is.'}
+];
+let hist=[];
+function dRender(){
+  const qi=Math.min(S.quests,QUESTS.length);
+  const tr=hist.slice(-7);
+  $('#d-staff').innerHTML=staff(tr,{labels:true,dx:44,cls:tr.map((_,i)=>i===tr.length-1?'cur':'old'),label:'Notes you played'});
+  $('#d-list').innerHTML=QUESTS.map((q,i)=>`<li class="${i<qi?'ok':i===qi?'now':''}"><i>${i<qi?'✓':i+1}</i>${q.t}</li>`).join('');
+  $('#d-say').innerHTML=qi<QUESTS.length?QUESTS[qi].q:'All quests done! Try Note Rush next.<small>You can still play here and watch the notes move.</small>';
+  $('#d-code').hidden=qi<QUESTS.length;
+}
+function dPress(m){
+  if(m<57||m>88)return;
+  hist.push(fromMidi(m));hist=hist.slice(-12);
+  const qi=S.quests;
+  if(qi<QUESTS.length&&QUESTS[qi].ok(hist)){
+    S.quests++;save();log(`Discover: finished quest "${QUESTS[qi].t}"`);
+    const r=$('#d-rule');r.hidden=false;r.textContent=QUESTS[qi].r;
+    mark(m,'good',500);
+  }
+  dRender();
+}
+
+/* ---------- Note Rush ---------- */
+const range=(a,b)=>{const o=[];for(let d=N(a).d;d<=N(b).d;d++)o.push({d,a:0});return o};
+const LEVELS=[
+ {t:'Level 1',s:'Five notes: C D E F G',pool:range('C4','G4'),names:true},
+ {t:'Level 2',s:'Middle C up to the next C',pool:range('C4','C5'),names:false},
+ {t:'Level 3',s:'The whole treble staff',pool:range('C4','A5'),names:false}
+];
+const R={lvl:0,on:false};
+let rTimer;
+function rLevels(){$('#r-lv').innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===R.lvl}"><span><b>${l.t}</b>${l.s}</span><small>Best ${S.best[i]||0}</small></button>`).join('')}
+$('#r-lv').onclick=e=>{const b=e.target.closest('button');if(!b||R.on)return;R.lvl=+b.dataset.i;setLab(LEVELS[R.lvl].names?1:0);rLevels();rIdle()};
+function rIdle(){
+  const p=LEVELS[R.lvl].pool;
+  if(view==='rush')fit(...rangeOf(p.map(midiOf)));
+  $('#r-staff').innerHTML=staff([p[Math.floor(p.length/2)]],{x0:200,dx:60,W:460,label:'Sample note'});
+  $('#r-say').innerHTML=`A note appears. Play it on the piano as fast as you can.<small>${LEVELS[R.lvl].s}. You have 60 seconds. ${LEVELS[R.lvl].names?'Keys show letters only here.':'Keys are blank here: read the staff!'}</small>`;
+  $('#r-bar').style.transform='scaleX(1)';
+}
+function rNext(){
+  const p=LEVELS[R.lvl].pool;let n;
+  do{n=p[Math.floor(Math.random()*p.length)]}while(R.target&&n.d===R.target.d&&p.length>1);
+  R.target=n;R.tries=0;R.t0=performance.now();
+  $('#r-staff').innerHTML=staff([n],{x0:200,dx:60,W:460,cls:['cur'],label:'Which note is this?'});
+}
+function rStart(){
+  Object.assign(R,{on:true,score:0,streak:0,maxS:0,miss:0,times:[],missed:{},target:null,end:performance.now()+60000});
+  $('#r-go').disabled=true;$('#r-go').textContent='Go!';
+  $('#r-score').textContent=0;$('#r-streak').textContent=0;
+  $('#r-say').innerHTML='Play the note you see.';
+  rNext();
+  clearInterval(rTimer);
+  rTimer=setInterval(()=>{const left=(R.end-performance.now())/60000;$('#r-bar').style.transform=`scaleX(${Math.max(0,left)})`;if(left<=0)rStop()},100);
+}
+function rStop(){
+  clearInterval(rTimer);R.on=false;
+  const tries=R.score+R.miss,acc=tries?Math.round(100*R.score/tries):0;
+  const avg=R.times.length?(R.times.reduce((a,b)=>a+b,0)/R.times.length/1000).toFixed(1):'-';
+  const worst=Object.entries(R.missed).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  const nb=R.score>(S.best[R.lvl]||0);
+  if(nb)S.best[R.lvl]=R.score;
+  save();
+  log(`Note Rush ${LEVELS[R.lvl].t}: score ${R.score}, ${acc}% right, ${avg}s per note, longest streak ${R.maxS}${worst.length?', tricky: '+worst.join(' '):''}`);
+  $('#r-say').innerHTML=`${nb?'New best! ':''}You read ${R.score} notes, ${acc}% right on the first try.<small>${worst.length?'Notes to practise: '+worst.join(', ')+'. ':''}About ${avg} seconds per note.</small>`;
+  $('#r-go').disabled=false;$('#r-go').textContent='Play again';
+  rLevels();pList();
+}
+$('#r-go').onclick=rStart;
+function rPress(m){
+  if(!R.on)return;
+  const want=midiOf(R.target);
+  if(m===want){
+    if(R.tries===0){R.score++;R.streak++;R.times.push(performance.now()-R.t0)}else R.streak=0;
+    R.maxS=Math.max(R.maxS,R.streak);
+    if(R.streak>S.bestStreak){S.bestStreak=R.streak;save()}
+    mark(m,'good',300);
+    $('#r-say').innerHTML=R.tries?`Yes, that is ${nameOf(R.target)}. Next one!`:['Yes!','Nice!','Got it!','Sharp eyes!'][R.score%4]+(R.streak>=5?` ${R.streak} in a row!`:'');
+    rNext();
+  }else{
+    R.tries++;R.miss++;R.streak=0;
+    const nm=nameOf(R.target);R.missed[nm]=(R.missed[nm]||0)+1;
+    const card=$('#r-card');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+    if(R.tries>=2){mark(want,'hint',1400);$('#r-say').innerHTML=`It is ${nm}. Find the glowing key.`}
+    else{const onLine=R.target.d%2===0;$('#r-say').innerHTML=`Not quite. Is it on a line or in a space? Count from a note you know.<small>Hint: it sits ${onLine?'on a line':'in a space'}.</small>`}
+  }
+  $('#r-score').textContent=R.score;$('#r-streak').textContent=R.streak;$('#r-best').textContent=S.bestStreak;
+}
+
+/* ---------- Real pieces ---------- */
+const PIECES=[
+ {id:'tw',t:'Twinkle, Twinkle',by:'French folk tune, 1761. Mozart wrote 12 variations on it.',need:0,n:'C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4',r:[1,1,1,1,1,1,2,1,1,1,1,1,1,2]},
+ {id:'od',t:'Ode to Joy',by:'Beethoven, Symphony No. 9, 1824',need:0,n:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4',r:[1,1,1,1,1,1,1,1,1,1,1,1,1.5,.5,2]},
+ {id:'mi',t:'Minuet in G',by:'Christian Petzold, long credited to Bach',need:8,n:'D5 G4 A4 B4 C5 D5 G4 G4 E5 C5 D5 E5 F#5 G5 G4 G4',r:[1,.5,.5,.5,.5,1,1,1,1,.5,.5,.5,.5,1,1,1]},
+ {id:'fe',t:'Für Elise',by:'Beethoven, 1810',need:15,n:'E5 D#5 E5 D#5 E5 B4 D5 C5 A4 C4 E4 A4 B4 E4 G#4 B4 C5',r:[.5,.5,.5,.5,.5,.5,.5,.5,1.5,.5,.5,.5,1.5,.5,.5,.5,1.5]}
+].map(p=>({...p,notes:p.n.split(' ').map(N)}));
+const P={i:0,pos:0,miss:0,t0:0,playing:-1};
+const open=p=>S.unlockAll||S.bestStreak>=p.need;
+function pList(){
+  $('#p-list').innerHTML=PIECES.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===P.i}" ${open(p)?'':'disabled'}><span><b>${p.t}</b><small>${open(p)?p.by:`Locked: get a streak of ${p.need} in Note Rush`}</small></span><em>${S.pieces[p.id]?'Played':''}</em></button>`).join('');
+}
+$('#p-list').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;P.i=+b.dataset.i;pReset();pList()};
+function pDraw(){
+  const p=PIECES[P.i];
+  const cls=p.notes.map((_,i)=>i===P.playing?'play':P.pos>=p.notes.length?'done':i<P.pos?'done':i===P.pos?'cur':'');
+  $('#p-staff').innerHTML=staff(p.notes,{fixed:true,dx:46,cls,labels:true,labIf:i=>i<P.pos,label:p.t});
+  const sc=$('#p-scroll'),x=96+(P.pos)*46-sc.clientWidth/2;sc.scrollLeft=Math.max(0,x);
+}
+function pReset(){
+  const p=PIECES[P.i];
+  if(view==='pieces')fit(...rangeOf(p.notes.map(midiOf)));Object.assign(P,{pos:0,miss:0,t0:0,playing:-1});
+  $('#p-say').innerHTML=`${p.t}. Read the orange note and play it.<small>${p.by}</small>`;
+  pDraw();
+}
+function pPress(m){
+  const p=PIECES[P.i];if(P.pos>=p.notes.length)return;
+  if(!P.t0)P.t0=performance.now();
+  if(m===midiOf(p.notes[P.pos])){
+    mark(m,'good',250);P.pos++;
+    if(P.pos>=p.notes.length){
+      const secs=Math.round((performance.now()-P.t0)/1000);
+      S.pieces[p.id]=(S.pieces[p.id]||0)+1;save();
+      log(`Real pieces: read all of ${p.t} with ${P.miss} wrong keys in ${secs}s`);
+      $('#p-say').innerHTML=`You read ${p.t}! ${P.miss?P.miss+' wrong keys':'No wrong keys'} in ${secs} seconds.<small>Tap Hear it to listen to what you just read.</small>`;
+      pList();
+    }else $('#p-say').innerHTML=`Note ${P.pos+1} of ${p.notes.length}.`;
+  }else{P.miss++;$('#p-say').innerHTML=`Note ${P.pos+1} of ${p.notes.length}. Look again: line or space? Step or skip from the last one?`}
+  pDraw();
+}
+let pT=[];
+$('#p-hear').onclick=()=>{
+  const p=PIECES[P.i],beat=0.6;let t=0;
+  pT.forEach(clearTimeout);pT=[];
+  p.notes.forEach((n,i)=>{tone(midiOf(n),Math.max(.5,p.r[i]*beat*1.4),t);pT.push(setTimeout(()=>{P.playing=i;mark(midiOf(n),'good',p.r[i]*beat*900);pDraw()},t*1000));t+=p.r[i]*beat});
+  pT.push(setTimeout(()=>{P.playing=-1;pDraw()},t*1000));
+  log(`Real pieces: listened to ${p.t}`);
+};
+$('#p-again').onclick=pReset;
+
+/* ---------- views, log ---------- */
+const H={discover:dPress,rush:rPress,pieces:pPress};
+function show(v){
+  view=v;
+  if(v==='discover'){unfit();kbAt(60)}
+  document.body.dataset.v=v;for(const k of ['discover','rush','pieces'])$('#t-'+k).setAttribute('aria-pressed',k===v);
+  setLab(v==='rush'?(LEVELS[R.lvl].names?1:0):2);
+  if(v==='rush'&&!R.on){rLevels();rIdle()}
+  if(v==='pieces'){pList();pDraw();fit(...rangeOf(PIECES[P.i].notes.map(midiOf)))}
+  if(R.on&&v!=='rush')rStop();
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+function renderLog(){
+  const qs=`Discover quests done: ${Math.min(S.quests,QUESTS.length)} of ${QUESTS.length}\nNote Rush best scores: ${S.best.map((b,i)=>'L'+(i+1)+' '+(b||0)).join(', ')}. Best streak: ${S.bestStreak}\n\n`;
+  $('#log').textContent=qs+(S.log.length?S.log.join('\n'):'Nothing yet.');
+}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#log').textContent);$('#cstat').textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents($('#log'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#cstat').textContent='Selected. Press Ctrl+C or Cmd+C to copy.'}};
+$('#unlock').onclick=()=>{S.unlockAll=true;save();pList();$('#cstat').textContent='All pieces unlocked.'};
+$('#reset').onclick=()=>{
+  const b=$('#reset');
+  if(b.dataset.sure){S={best:[0,0,0],bestStreak:0,quests:0,unlockAll:false,pieces:{},log:[]};save();hist=[];b.textContent='Reset progress';delete b.dataset.sure;$('#cstat').textContent='Progress cleared.';dRender();rLevels();pList();renderLog();$('#r-best').textContent=0}
+  else{b.dataset.sure=1;b.textContent='Tap again to clear everything'}
+};
+
+$('#r-best').textContent=S.bestStreak;
+dRender();rLevels();rIdle();pReset();pList();renderLog();
+kbs.style.scrollBehavior='auto';kbAt(60);requestAnimationFrame(()=>{kbAt(60);kbs.style.scrollBehavior=''});
+}
+</script>
+</body>
+</html>

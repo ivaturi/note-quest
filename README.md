@@ -1,1 +1,22 @@
-# note-quest
+# Note Quest
+
+A sight-reading game for young piano learners. It teaches how the treble staff works from first principles, then connects each step to real pieces.
+
+It is one self-contained web page (`index.html`): no build step, no server, no dependencies to install.
+
+## What's inside
+
+- **Discover**: six short quests where you press keys on a big on-screen piano and see where each note lands on the staff.
+- **Note Rush**: a 60-second note-reading race with three levels. The key labels fade away as the levels go up, so you have to read the staff.
+- **Real pieces**: read and play Twinkle Twinkle, Ode to Joy, Minuet in G and Für Elise. The harder pieces unlock as your streak grows.
+
+The piano runs from C2 to C6 with Middle C in the centre. Keys can show a tiny staff and the letter name, just the letter, or nothing. You can play with the on-screen keys, the computer keyboard, or a MIDI keyboard. Progress is saved in the browser (localStorage), and a "For the grown-up" panel has a copyable session log.
+
+## Open it locally
+
+1. Download or clone this repository.
+2. Double-click `index.html` to open it in a browser (Chrome, Edge, Safari or Firefox).
+
+That's it. An internet connection is only needed for the web fonts; the game works without them. MIDI keyboard support needs a browser with Web MIDI (Chrome or Edge).
+
+If you prefer serving it, any static server works, for example `python3 -m http.server` in this folder and then open http://localhost:8000.
