@@ -7,17 +7,18 @@
 # (or the PR number given when the workflow is run by hand). With no open PR, dev
 # shows main.
 #
-# pull_request_target runs this file as it is on main, with main as the ref, so the
-# github-pages environment's "main only" rule still holds for PR updates. The PR's
-# files are only copied and published as static files; nothing from the PR is run.
+# PR updates reach this workflow through "PR changed" (pr-changed.yml) finishing.
+# workflow_run always runs this file as it is on main, with main as the ref, so the
+# github-pages environment's "main only" rule holds. The PR's files are only copied
+# and published as static files; nothing from the PR is run.
 name: Pages
 
 on:
   push:
     branches: [main]
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, closed]
+  workflow_run:
+    workflows: ["PR changed"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       pr:
@@ -55,7 +56,7 @@ jobs:
           if [ -n "$PINNED" ]; then
             q=".[] | select(.number == ${PINNED})"
           else
-            q='.[0]'
+            q='.[0] // empty'
           fi
           pr=$(gh api "repos/$repo/pulls?state=open&base=main&sort=updated&direction=desc&per_page=50" \
             --jq "[.[] | select(.head.repo.full_name == \"$repo\")] | $q | \"\(.number) \(.head.sha)\"")
