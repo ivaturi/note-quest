@@ -1,0 +1,104 @@
+# Publishes Note Quest to GitHub Pages as one site with two parts:
+#   prod  https://ivaturi.github.io/note-quest/      = main (what Abhi has merged)
+#   dev   https://ivaturi.github.io/note-quest/dev/  = the open pull request under review
+#
+# GitHub Pages serves one site per repository, so every run rebuilds both parts.
+# The dev part is the most recently updated open PR into main from this repository
+# (or the PR number given when the workflow is run by hand). With no open PR, dev
+# shows main.
+#
+# pull_request_target runs this file as it is on main, with main as the ref, so the
+# github-pages environment's "main only" rule still holds for PR updates. The PR's
+# files are only copied and published as static files; nothing from the PR is run.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, closed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "PR number to show on /dev/ (empty = newest open PR)"
+        required: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  pull-requests: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main (prod)
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: prod
+
+      - name: Pick the pull request for dev
+        id: dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PINNED: ${{ github.event.inputs.pr }}
+        run: |
+          repo="${{ github.repository }}"
+          case "$PINNED" in *[!0-9]*) echo "PR must be a number"; exit 1;; esac
+          if [ -n "$PINNED" ]; then
+            q=".[] | select(.number == ${PINNED})"
+          else
+            q='.[0]'
+          fi
+          pr=$(gh api "repos/$repo/pulls?state=open&base=main&sort=updated&direction=desc&per_page=50" \
+            --jq "[.[] | select(.head.repo.full_name == \"$repo\")] | $q | \"\(.number) \(.head.sha)\"")
+          if [ -n "$pr" ]; then
+            echo "number=${pr% *}" >> "$GITHUB_OUTPUT"
+            echo "sha=${pr#* }" >> "$GITHUB_OUTPUT"
+            echo "Dev shows PR #${pr% *}"
+          else
+            echo "Dev shows main (no open pull request)"
+          fi
+
+      - name: Check out the PR (dev)
+        if: steps.dev.outputs.sha != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.dev.outputs.sha }}
+          path: dev
+          persist-credentials: false
+
+      - name: Assemble the site
+        env:
+          PR: ${{ steps.dev.outputs.number }}
+        run: |
+          mkdir -p site/dev
+          if [ -d dev ]; then src=dev; label="Preview: PR #$PR"; else src=prod; label="Preview: main"; fi
+          cp -r prod/. site/
+          cp -r "$src/." site/dev/
+          rm -rf site/.git site/.github site/dev/.git site/dev/.github
+          # Name the preview in the browser tab so it is never mistaken for the live app.
+          sed -i "s|<title>\(.*\)</title>|<title>[$label] \1</title>|" site/dev/index.html
+          find site -maxdepth 2 | sort
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
