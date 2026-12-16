@@ -2,7 +2,7 @@
 
 A sight-reading game for young piano learners. It teaches how the treble staff works from first principles, then connects each step to real pieces.
 
-It's drawn like a calm manga page: black ink panels, screentone dots and one pink accent. Pip, a small note character, asks the questions in speech bubbles and reacts to each answer.
+It has two themes, picked with the switch at the top: **Quiet** (the default), a calm Scandinavian instrument look in warm greys with one orange accent, and **Ink**, a comic-style manga page with ink panels, screentone dots and Pip, a small note character who asks the questions in speech bubbles. The choice is remembered in the browser.
 
 It is one self-contained web page (`index.html`): no build step, no server, no dependencies to install.
 
