@@ -310,7 +310,7 @@ const nameOf=n=>LET[mod(n.d,7)]+(n.a?'♯':'');
 
 /* ---------- saved progress ---------- */
 const KEY='notequest.v1';
-let S={best:[0,0,0],bestStreak:0,quests:0,unlockAll:false,pieces:{},log:[]};
+let S={best:[0,0,0],bestStreak:0,steps:0,quests:0,unlockAll:false,pieces:{},log:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(window.claude?.hot?.data?.S)Object.assign(S,window.claude.hot.data.S);
 window.claude?.hot?.snapshot?.(()=>({S}));
@@ -417,49 +417,68 @@ const pipEl=$('#pip'),burst=$('#burst');let moodT,burstT;
 function mood(m){pipEl.dataset.m=m;clearTimeout(moodT);moodT=setTimeout(()=>pipEl.dataset.m='idle',1100)}
 function cheer(t){$('#burst-t').textContent=t;$('#burst-t').setAttribute('font-size',t.length>8?13:18);burst.classList.add('pop');mood('happy');clearTimeout(burstT);burstT=setTimeout(()=>burst.classList.remove('pop'),1100)}
 /* ---------- Discover ---------- */
+const white=n=>!n.a;
+const runOf=(h,k,dir)=>{const l=h.slice(-k);return l.length===k&&l.every(white)&&l.every((n,i)=>!i||n.d===l[i-1].d+dir)};
+const seqIs=(h,ms)=>{const l=h.slice(-ms.length);return l.length===ms.length&&l.every((n,i)=>midiOf(n)===ms[i])};
+const last=(h,m)=>midiOf(h.at(-1))===m;
 const QUESTS=[
- {t:'Climb the ladder',q:'Play five white keys in a row, going right. Watch the staff. What do the notes do?',
-  ok:h=>{const l=h.slice(-5);return l.length===5&&l.every(n=>!n.a)&&l.every((n,i)=>!i||n.d===l[i-1].d+1)},
-  r:'Each white key to the right moves the note one step up: line, space, line, space. The staff is a ladder for sound. Higher on the page means higher sound.'},
- {t:'Find Middle C',q:'One note is so low that it gets its own little line under the staff. Hunt for it!',
-  ok:h=>midiOf(h.at(-1))===60,r:'That is Middle C, right in the middle of the piano. Its short line is a ledger line. Middle C is your home base.'},
- {t:'The bottom line',q:'Make a note sit exactly on the bottom line of the staff.',
-  ok:h=>midiOf(h.at(-1))===64,r:'E lives on the bottom line. It is two white keys up from Middle C.'},
- {t:'Skip a key',q:'Play a white key, skip the next one, and play the one after. How does the note jump?',
-  ok:h=>{const[a,b]=h.slice(-2);return a&&b&&!a.a&&!b.a&&Math.abs(b.d-a.d)===2},
-  r:'A skip jumps from one line to the next line, or one space to the next space. Spotting skips makes reading much faster.'},
- {t:'The G line',q:'The curly sign at the start is the treble clef. Its curl wraps around one line. Which note lives on that line?',
-  ok:h=>midiOf(h.at(-1))===67,r:'G! That is why it is also called the G clef: it marks where G lives, and you can count every other note from there.'},
- {t:'The top line',q:'Last one: which note sits on the very top line?',
-  ok:h=>midiOf(h.at(-1))===77,r:'F. You have cracked the whole code. Here it is.'}
+ {t:'The staff is a ladder',steps:[
+  {t:'Climb up',q:'Play five white keys in a row, going right. Watch the staff. What do the notes do?',ok:h=>runOf(h,5,1),
+   r:'Each white key to the right moves the note one rung up: line, space, line, space. Higher on the page means higher sound.'},
+  {t:'Climb down',q:'Now go the other way: five white keys in a row, going left.',ok:h=>runOf(h,5,-1),
+   r:'Down the keys, down the ladder. Every white key is one rung.'},
+  {t:'Skip a key',q:'Play a white key, skip the next one, and play the one after. How does the note jump?',
+   ok:h=>{const[a,b]=h.slice(-2);return a&&b&&white(a)&&white(b)&&Math.abs(b.d-a.d)===2},
+   r:'A skip jumps from a line to the next line, or a space to the next space. Spotting skips makes reading much faster.'}]},
+ {t:'Landmark notes',steps:[
+  {t:'Find Middle C',q:'One note is so low that it gets its own little line under the staff. Hunt for it!',ok:h=>last(h,60),
+   r:'That is Middle C, in the middle of the piano. Its short line is a ledger line. Middle C is your home base.'},
+  {t:'The G line',q:'The curly sign at the start is the treble clef. Its curl wraps around one line. Which note lives there?',ok:h=>last(h,67),
+   r:'G! That is why it is also called the G clef. You can count every other note from it.'},
+  {t:'The top line',q:'Which note sits on the very top line?',ok:h=>last(h,77),
+   r:'F. Middle C, G and top F are landmarks: find one, then count steps and skips from it.'}]},
+ {t:'Crack the code',steps:[
+  {t:'The bottom line',q:'Make a note sit exactly on the bottom line of the staff.',ok:h=>last(h,64),
+   r:'E lives on the bottom line. That is the first letter of the secret code.'},
+  {t:'All the lines',q:'Play every line note, from the bottom line to the top line.',ok:h=>seqIs(h,[64,67,71,74,77]),
+   r:'E G B D F. Every Good Boy Does Fine.'},
+  {t:'All the spaces',q:'Now play every space note, from the bottom space to the top space.',ok:h=>seqIs(h,[65,69,72,76]),
+   r:'F A C E: the spaces spell FACE. Code cracked!'}]}
 ];
+const STEPS=QUESTS.flatMap((q,qi)=>q.steps.map((st,si)=>({...st,qi,si})));
+const firstOf=qi=>STEPS.findIndex(x=>x.qi===qi);
+const doneSteps=()=>Math.min(S.steps||0,STEPS.length);
 let hist=[];
-let qsel=Math.min(S.quests,QUESTS.length);
+let qsel=doneSteps();
+function dCrumb(){if(qsel>=STEPS.length)return 'Free play';const x=STEPS[qsel];return `Quest ${x.qi+1}: ${QUESTS[x.qi].t} · step ${x.si+1} of ${QUESTS[x.qi].steps.length}`}
 function dRender(){
-  const qi=Math.min(S.quests,QUESTS.length);
+  const n=doneSteps();
   const tr=hist.slice(-7);
   $('#d-staff').innerHTML=staff(tr,{labels:true,dx:44,cls:tr.map((_,i)=>i===tr.length-1?'cur':'old'),label:'Notes you played'});
-  $('#d-list').innerHTML=QUESTS.map((q,i)=>`<li class="${i<qi?'ok':i===qi?'now':''}"><button data-i="${i}" ${i>qi?'disabled':''}><i>${i<qi?'✓':i+1}</i>${q.t}<small>${i<qi?'Done':i===qi?'Next':'Locked'}</small></button></li>`).join('');
-  $('#d-say').innerHTML=qsel<QUESTS.length?QUESTS[qsel].q:'All quests done! Play freely and watch the notes move.<small>The secret code is on the Quests page.</small>';
-  if(view==='discover')$('#crumb-t').textContent=qsel<QUESTS.length?`Quest ${qsel+1} of ${QUESTS.length}`:'Free play';
-  $('#d-next').textContent=qsel+1<QUESTS.length?'Next quest':'See the secret code';
-  $('#d-code').hidden=qi<QUESTS.length;$('#d-lock').hidden=qi>=QUESTS.length;
+  $('#d-list').innerHTML=QUESTS.map((q,qi)=>{const f=firstOf(qi),k=q.steps.length,d=Math.max(0,Math.min(k,n-f)),st=d===k?'ok':n>=f?'now':'';
+    return `<li class="${st}"><button data-q="${qi}" ${n<f?'disabled':''}><i>${d===k?'✓':qi+1}</i>${q.t}<small>${n<f?'Locked':d===k?'Done':`${d} of ${k} steps`}</small></button></li>`}).join('');
+  $('#d-say').innerHTML=qsel<STEPS.length?STEPS[qsel].q:'All quests done! Play freely and watch the notes move.<small>The secret code is on the Quests page.</small>';
+  if(view==='discover'&&document.body.dataset.p==='play')$('#crumb-t').textContent=dCrumb();
+  const nx=STEPS[qsel+1];
+  $('#d-next').textContent=!nx?'See the secret code':nx.qi!==STEPS[qsel].qi?'Next quest':'Next step';
+  $('#d-code').hidden=n<STEPS.length;$('#d-lock').hidden=n>=STEPS.length;
 }
 function dPress(m){
   if(m<57||m>88)return;
   hist.push(fromMidi(m));hist=hist.slice(-12);
-  const qi=qsel;
-  if(qi<QUESTS.length&&$('#d-rule').hidden&&QUESTS[qi].ok(hist)){
-    if(qi===S.quests){S.quests++;save();log(`Discover: finished quest "${QUESTS[qi].t}"`)}
-    $('#d-rule').hidden=false;$('#d-rule-t').textContent=QUESTS[qi].r;
-    mark(m,'good',500);cheer(qi===QUESTS.length-1?'CRACKED!':'YES!');
+  const i=qsel;
+  if(i<STEPS.length&&$('#d-rule').hidden&&STEPS[i].ok(hist)){
+    const x=STEPS[i],endQ=x.si===QUESTS[x.qi].steps.length-1;
+    if(i===doneSteps()){S.steps=i+1;save();log(`Quests: finished "${QUESTS[x.qi].t}", step ${x.si+1} "${x.t}"${endQ?' (quest complete)':''}`)}
+    $('#d-rule').hidden=false;$('#d-rule-t').textContent=x.r;
+    mark(m,'good',500);cheer(i===STEPS.length-1?'CRACKED!':endQ?'QUEST DONE!':'YES!');
   }
   dRender();
 }
 
-function pickQuest(i){qsel=i;hist=[];$('#d-rule').hidden=true;setPage('play');unfit();kbAt(60);dRender()}
-$('#d-list').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)pickQuest(+b.dataset.i)};
-$('#d-next').onclick=()=>{if(qsel+1<QUESTS.length)pickQuest(qsel+1);else{qsel=QUESTS.length;$('#d-rule').hidden=true;setPage('menu');dRender()}};
+function pickStep(i){qsel=i;hist=[];$('#d-rule').hidden=true;setPage('play');unfit();kbAt(60);dRender()}
+$('#d-list').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const qi=+b.dataset.q,f=firstOf(qi),k=QUESTS[qi].steps.length;const n=doneSteps();pickStep(n>=f+k?f:Math.max(f,n))};
+$('#d-next').onclick=()=>{if(qsel+1<STEPS.length)pickStep(qsel+1);else{qsel=STEPS.length;$('#d-rule').hidden=true;setPage('menu');dRender()}};
 /* ---------- Note Rush ---------- */
 const range=(a,b)=>{const o=[];for(let d=N(a).d;d<=N(b).d;d++)o.push({d,a:0});return o};
 const LEVELS=[
@@ -606,12 +625,12 @@ function show(v){
   if(document.body.dataset.p==='play')setPage('play');
 }
 function setPage(pg){document.body.dataset.p=pg;
-  const t={discover:['All quests',qsel<QUESTS.length?`Quest ${qsel+1} of ${QUESTS.length}`:'Free play'],rush:['All levels',LEVELS[R.lvl].t],pieces:['All pieces',PIECES[P.i].t]}[view];
+  const t={discover:['All quests',dCrumb()],rush:['All levels',LEVELS[R.lvl].t],pieces:['All pieces',PIECES[P.i].t]}[view];
   $('#back-t').textContent=t[0];$('#crumb-t').textContent=t[1];scrollTo(0,0);if(view==='rush')requestAnimationFrame(rPool)}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v);setPage('menu')};
 $('#back').onclick=()=>{if(R.on)rStop();setPage('menu')};
 function renderLog(){
-  const qs=`Discover quests done: ${Math.min(S.quests,QUESTS.length)} of ${QUESTS.length}\nNote Rush best scores: ${S.best.map((b,i)=>'L'+(i+1)+' '+(b||0)).join(', ')}. Best streak: ${S.bestStreak}\n\n`;
+  const qs=`Quests: ${doneSteps()} of ${STEPS.length} steps done\nNote Rush best scores: ${S.best.map((b,i)=>'L'+(i+1)+' '+(b||0)).join(', ')}. Best streak: ${S.bestStreak}\n\n`;
   $('#log').textContent=qs+(S.log.length?S.log.join('\n'):'Nothing yet.');
 }
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#log').textContent);$('#cstat').textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents($('#log'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#cstat').textContent='Selected. Press Ctrl+C or Cmd+C to copy.'}};
