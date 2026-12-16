@@ -2,6 +2,10 @@
 
 Newest first. Each release carries the same plain summary that goes on its GitHub Release and pull request.
 
+## Unreleased
+
+- Published on GitHub Pages: the live app at https://ivaturi.github.io/note-quest/ (from `main`) and a preview of the pull request under review at https://ivaturi.github.io/note-quest/dev/ ([#18](https://github.com/ivaturi/note-quest/issues/18)). The preview saves progress separately from the live app.
+
 ## v0.1 (pending acceptance, 2026-12-16)
 
 The first frozen build of Note Quest, ready for a playtest. Milestone: [v0.1](https://github.com/ivaturi/note-quest/milestone/1).

@@ -329,7 +329,12 @@ const fromMidi=m=>{const[s,a]=PCMAP[mod(m,12)];return{d:s+7*(Math.floor(m/12)-5)
 const nameOf=n=>LET[mod(n.d,7)]+(n.a?'♯':'');
 
 /* ---------- saved progress ---------- */
-const KEY='notequest.v1';
+// The /dev/ preview shares an origin with the live app, so it saves under its own keys
+// and never touches the player's real progress (notequest.v1 stays frozen for prod).
+const DEV=/\/dev\//.test(location.pathname);
+const KEY=DEV?'notequest.dev.v1':'notequest.v1';
+const THEME_KEY=DEV?'notequest.dev.theme':'notequest.theme';
+if(DEV){const b=document.createElement('div');b.textContent='Preview';b.title='Test build: progress here is kept apart from the live app';b.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;padding:2px 8px;border-radius:4px;font:600 11px/1.6 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#e8590c;color:#fff;opacity:.85;pointer-events:none';document.body.appendChild(b)}
 let S={best:[0,0,0],bestStreak:0,steps:0,quests:0,unlockAll:false,pieces:{},log:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 if(window.claude?.hot?.data?.S)Object.assign(S,window.claude.hot.data.S);
@@ -448,9 +453,9 @@ function press(m,ext){
 
 /* ---------- themes ---------- */
 const THEMES=[{id:'quiet',t:'Quiet'},{id:'ink',t:'Ink'}];
-function setTheme(id){if(!THEMES.some(t=>t.id===id))id='quiet';for(const t of THEMES)document.body.classList.toggle(t.id,t.id===id);$('#theme').innerHTML=THEMES.map(t=>`<button data-t="${t.id}" aria-pressed="${t.id===id}">${t.t}</button>`).join('');try{localStorage.setItem('notequest.theme',id)}catch(e){}}
+function setTheme(id){if(!THEMES.some(t=>t.id===id))id='quiet';for(const t of THEMES)document.body.classList.toggle(t.id,t.id===id);$('#theme').innerHTML=THEMES.map(t=>`<button data-t="${t.id}" aria-pressed="${t.id===id}">${t.t}</button>`).join('');try{localStorage.setItem(THEME_KEY,id)}catch(e){}}
 $('#theme').onclick=e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.t)};
-{let t='quiet';try{t=localStorage.getItem('notequest.theme')||'quiet'}catch(e){}setTheme(t)}
+{let t='quiet';try{t=localStorage.getItem(THEME_KEY)||'quiet'}catch(e){}setTheme(t)}
 /* ---------- Pip and reward moments ---------- */
 const pipEl=$('#pip'),burst=$('#burst');let moodT,burstT;
 function mood(m){pipEl.dataset.m=m;clearTimeout(moodT);moodT=setTimeout(()=>pipEl.dataset.m='idle',1100)}

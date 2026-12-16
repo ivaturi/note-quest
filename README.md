@@ -23,6 +23,13 @@ The piano runs from C2 to C6 with Middle C in the centre. Keys can show a tiny s
 - **Hints, one rung at a time:** keys start blank. The first hint shows letter names; the second adds the mini staff on some landmark keys (C and G), never on the answer's own key. In Note Rush a hinted note doesn't score. The 4-way label switch appears in free exploration.
 - **Wonder questions:** each quest ends with a question that leads into the next one.
 
+## Play it online
+
+- **Live app:** https://ivaturi.github.io/note-quest/ (always `main`, what has been merged)
+- **Preview:** https://ivaturi.github.io/note-quest/dev/ (the open pull request under review; with none open, it shows `main`)
+
+Both are published by `.github/workflows/pages.yml` on every merge to `main` and every update to a pull request. The preview has a small orange "Preview" tag and its own save slot (`notequest.dev.v1`), so testing it never touches the player's real progress (`notequest.v1`). To preview a specific pull request when several are open, run the **Pages** workflow by hand from the Actions tab and give its number.
+
 ## Open it locally
 
 1. Download or clone this repository.
