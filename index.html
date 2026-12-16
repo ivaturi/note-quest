@@ -31,6 +31,8 @@ body[data-p=play] .panel{display:none}
 .panel{width:100%;max-width:680px;margin:0 auto}
 .panel .card h2{font-size:22px;margin-bottom:14px}
 .crumb{display:flex;align-items:center;gap:10px;padding:10px 16px 0;font-size:14px;color:var(--grey)}
+.crumb .hintb{margin-left:auto;min-height:36px;padding:0 14px;font-size:14px;display:inline-flex}
+.crumb .hintb:disabled{opacity:.45}
 .crumb button{border:0;background:transparent;font-weight:700;font-size:15px;min-height:40px;padding:0 4px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .quests button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;padding:10px 6px;min-height:52px;cursor:pointer}
 .quests button:disabled{cursor:not-allowed}
@@ -98,7 +100,8 @@ body[data-v=rush] .side-r[data-view=rush],body[data-v=pieces] .side-r[data-view=
 #kb .w small{font:700 11px var(--f);color:var(--acc)}
 #kb .w.c{background:linear-gradient(transparent 82%,#ffd6e3 82%),var(--paper)}
 #kb .ms{display:none;width:min(100%,42px);height:auto;color:var(--ink)}
-#kb.staffs .ms{display:block}
+#kb.staffs .ms,#kb.part .w.lm .ms{display:block}
+#kb:not(.names) .w small{visibility:hidden}
 #kb .ms line{stroke:#c4c4c4;stroke-width:1.2}
 #kb .ms ellipse{fill:currentColor}
 #kb .b{position:absolute;top:0;height:38%;background:var(--ink);border:0;border-radius:0 0 4px 4px;box-shadow:inset 0 -6px 0 #333;z-index:2;cursor:pointer;padding:0}
@@ -237,7 +240,7 @@ body.quiet #burst.pop{transform:scale(1)}
 
 <main class="wrap stage">
   <section class="pnl" aria-label="Music and piano">
-    <div class="crumb"><button id="back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="back-t">All quests</span></button><span id="crumb-t"></span></div>
+    <div class="crumb"><button id="back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="back-t">All quests</span></button><span id="crumb-t"></span><button class="btn hintb" id="hint">Hint</button></div>
     <div class="say tone">
       <svg id="pip" data-m="idle" viewBox="0 0 80 92" role="img" aria-label="Pip">
         <g class="body">
@@ -390,7 +393,26 @@ document.addEventListener('keydown',e=>{
   if(k in KEYS){e.preventDefault();press(KEYS[k]+oct)}
 });
 function setLab(k){kb.classList.toggle('names',k===1||k===2);kb.classList.toggle('staffs',k===2||k===3);for(const b of document.querySelectorAll('#lab button'))b.setAttribute('aria-pressed',+b.dataset.k===k)}
-$('#lab').onclick=e=>{const b=e.target.closest('button');if(b)setLab(+b.dataset.k)};
+let labPick=2,hl=0;
+$('#lab').onclick=e=>{const b=e.target.closest('button');if(b){labPick=+b.dataset.k;applyHint()}};
+/* hint ladder: 0 blank keys, 1 letter names, 2 letters + staffs on some landmark keys (never the answer) */
+function hintTarget(){
+  if(view==='discover'){const st=STEPS[qsel];return st&&st.tgt}
+  if(view==='rush')return R.on&&R.target?midiOf(R.target):null;
+  if(view==='pieces'){const p=PIECES[P.i];return P.pos<p.notes.length?midiOf(p.notes[P.pos]):null}
+}
+const freeMode=()=>document.body.dataset.p!=='play'||(view==='discover'&&qsel>=STEPS.length);
+function applyHint(){
+  const free=freeMode();
+  $('#lab').hidden=!free;$('#hint').hidden=free;
+  kb.classList.remove('part');
+  if(free){setLab(labPick);return}
+  setLab(hl?1:0);
+  if(hl>=2){const t=hintTarget();kb.classList.add('part');for(const b of kb.querySelectorAll('.w')){const m=+b.dataset.m;b.classList.toggle('lm',(m%12===0||m%12===7)&&m!==t&&m>=57)}}
+  const h=$('#hint');h.textContent=hl===0?'Hint':hl===1?'Another hint':'No more hints';h.disabled=hl>=2;
+}
+function resetHint(){hl=0;applyHint()}
+$('#hint').onclick=()=>{if(hl>=2)return;hl++;if(view==='rush'&&R.on)R.tries=Math.max(R.tries,1);applyHint()};
 $('#midi').onclick=async()=>{
   const st=$('#mstat');
   try{
@@ -492,7 +514,7 @@ function dPress(m){
   dRender();
 }
 
-function pickStep(i){qsel=i;hist=[];guess=null;$('#d-rule').hidden=true;setPage('play');unfit();kbAt(60);dRender()}
+function pickStep(i){qsel=i;hist=[];guess=null;$('#d-rule').hidden=true;setPage('play');unfit();kbAt(60);dRender();resetHint()}
 $('#d-list').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const qi=+b.dataset.q,f=firstOf(qi),k=QUESTS[qi].steps.length;const n=doneSteps();pickStep(n>=f+k?f:Math.max(f,n))};
 $('#d-opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;guess=+b.dataset.g;dRender()};
 $('#d-next').onclick=()=>{if(qsel+1<STEPS.length)pickStep(qsel+1);else{qsel=STEPS.length;$('#d-rule').hidden=true;setPage('menu');dRender()}};
@@ -506,11 +528,11 @@ const LEVELS=[
 const R={lvl:0,on:false};
 let rTimer;
 function rLevels(){$('#r-lv').innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===R.lvl}"><span><b>${l.t}</b>${l.s}</span><small>Best ${S.best[i]||0}</small></button>`).join('')}
-$('#r-lv').onclick=e=>{const b=e.target.closest('button');if(!b||R.on)return;R.lvl=+b.dataset.i;setPage('play');setLab(LEVELS[R.lvl].names?1:0);rLevels();rIdle()};
+$('#r-lv').onclick=e=>{const b=e.target.closest('button');if(!b||R.on)return;R.lvl=+b.dataset.i;setPage('play');resetHint();rLevels();rIdle()};
 function rIdle(){
   const p=LEVELS[R.lvl].pool;
   if(view==='rush')fit(...rangeOf(p.map(midiOf)));
-  $('#r-say').innerHTML=`A note appears. Play it on the piano as fast as you can.<small>Only the keys you can see are tested. Use Lower or Higher to change them. ${LEVELS[R.lvl].names?'Keys show letters only here.':'Keys are blank here: read the staff!'}</small>`;
+  $('#r-say').innerHTML=`A note appears. Play it on the piano as fast as you can.<small>Only the keys you can see are tested. Use Lower or Higher to change them. Keys start blank: tap Hint if you get stuck (a hinted note does not score).</small>`;
   rPool();
   $('#r-bar').style.transform='scaleX(1)';
 }
@@ -527,6 +549,7 @@ function rPool(){
 let poolRaf;kbs.addEventListener('scroll',()=>{cancelAnimationFrame(poolRaf);poolRaf=requestAnimationFrame(rPool)});
 addEventListener('resize',()=>requestAnimationFrame(rPool));
 function rNext(){
+  setTimeout(resetHint);
   const p=R.pool;let n;
   do{n=p[Math.floor(Math.random()*p.length)]}while(R.target&&n.d===R.target.d&&p.length>1);
   R.target=n;R.tries=0;R.t0=performance.now();
@@ -544,7 +567,7 @@ function rStart(){
   rTimer=setInterval(()=>{const left=(R.end-performance.now())/60000;$('#r-bar').style.transform=`scaleX(${Math.max(0,left)})`;if(left<=0)rStop()},100);
 }
 function rStop(){
-  clearInterval(rTimer);R.on=false;
+  clearInterval(rTimer);R.on=false;hl=0;applyHint();
   kbs.classList.remove('lock');$('#kl').disabled=$('#kh').disabled=$('#kc').disabled=false;
   const tries=R.score+R.miss,acc=tries?Math.round(100*R.score/tries):0;
   const avg=R.times.length?(R.times.reduce((a,b)=>a+b,0)/R.times.length/1000).toFixed(1):'-';
@@ -595,6 +618,7 @@ function pList(){
 }
 $('#p-list').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;P.i=+b.dataset.i;setPage('play');pReset();pList()};
 function pDraw(){
+  applyHint();
   const p=PIECES[P.i];
   const cls=p.notes.map((_,i)=>i===P.playing?'play':P.pos>=p.notes.length?'done':i<P.pos?'done':i===P.pos?'cur':'');
   $('#p-staff').innerHTML=staff(p.notes,{fixed:true,dx:46,cls,labels:true,labIf:i=>i<P.pos,label:p.t});
@@ -603,14 +627,14 @@ function pDraw(){
 function pReset(){
   const p=PIECES[P.i];
   if(view==='pieces')fit(...rangeOf(p.notes.map(midiOf)));Object.assign(P,{pos:0,miss:0,t0:0,playing:-1});
-  $('#p-say').innerHTML=`${p.t}. Read the pink note and play it.<small>${p.by}</small>`;
+  $('#p-say').innerHTML=`${p.t}. Read the highlighted note and play it.<small>${p.by}</small>`;
   pDraw();
 }
 function pPress(m){
   const p=PIECES[P.i];if(P.pos>=p.notes.length)return;
   if(!P.t0)P.t0=performance.now();
   if(m===midiOf(p.notes[P.pos])){
-    mark(m,'good',250);P.pos++;mood('happy');if(P.pos>=p.notes.length)cheer('BRAVO!');
+    mark(m,'good',250);P.pos++;hl=0;mood('happy');if(P.pos>=p.notes.length)cheer('BRAVO!');
     if(P.pos>=p.notes.length){
       const secs=Math.round((performance.now()-P.t0)/1000);
       S.pieces[p.id]=(S.pieces[p.id]||0)+1;save();
@@ -638,13 +662,13 @@ function show(v){
   view=v;
   if(v==='discover'){unfit();kbAt(60)}
   document.body.dataset.v=v;for(const k of ['discover','rush','pieces'])$('#t-'+k).setAttribute('aria-pressed',k===v);
-  setLab(v==='rush'?(LEVELS[R.lvl].names?1:0):2);
+  hl=0;
   if(v==='rush'&&!R.on){rLevels();rIdle()}
   if(v==='pieces'){pList();pDraw();fit(...rangeOf(PIECES[P.i].notes.map(midiOf)))}
   if(R.on&&v!=='rush')rStop();
   if(document.body.dataset.p==='play')setPage('play');
 }
-function setPage(pg){document.body.dataset.p=pg;
+function setPage(pg){document.body.dataset.p=pg;applyHint();
   const t={discover:['All quests',dCrumb()],rush:['All levels',LEVELS[R.lvl].t],pieces:['All pieces',PIECES[P.i].t]}[view];
   $('#back-t').textContent=t[0];$('#crumb-t').textContent=t[1];scrollTo(0,0);if(view==='rush')requestAnimationFrame(rPool)}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.v);setPage('menu')};

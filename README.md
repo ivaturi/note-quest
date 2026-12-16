@@ -20,6 +20,7 @@ The piano runs from C2 to C6 with Middle C in the centre. Keys can show a tiny s
 
 - **Predict first:** some steps ask for a guess before you play ("which way will the notes move?"), then show whether it was right.
 - **Right letter, wrong octave counts:** playing the right letter in another octave is acknowledged as a discovery and costs nothing; you're then asked for the one written on the staff.
+- **Hints, one rung at a time:** keys start blank. The first hint shows letter names; the second adds the mini staff on some landmark keys (C and G), never on the answer's own key. In Note Rush a hinted note doesn't score. The 4-way label switch appears in free exploration.
 - **Wonder questions:** each quest ends with a question that leads into the next one.
 
 ## Open it locally
