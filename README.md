@@ -31,3 +31,19 @@ The piano runs from C2 to C6 with Middle C in the centre. Keys can show a tiny s
 That's it. An internet connection is only needed for the web fonts; the game works without them. MIDI keyboard support needs a browser with Web MIDI (Chrome or Edge).
 
 If you prefer serving it, any static server works, for example `python3 -m http.server` in this folder and then open http://localhost:8000.
+
+## Sources for the "Did you know?" facts
+
+Each fact was checked against these pages (December 2026):
+
+- Guido of Arezzo, the staff and do-re-mi: [Wikipedia: Guido of Arezzo](https://en.wikipedia.org/wiki/Guido_Monaco)
+- Neumes and the four-line chant staff: [Wikipedia: Neume](https://en.wikipedia.org/wiki/Neume)
+- Triads built from thirds: [Open Music Theory: Triads](https://viva.pressbooks.pub/openmusictheory/chapter/triads/)
+- Middle C as C4: [Open Music Theory: ASPN](https://pressbooks.nebraska.edu/openmusictheory/chapter/aspn)
+- Treble clef as a letter G; which instruments use which clef: [Smithsonian: The evolution of the treble clef](https://www.smithsonianmag.com/arts-culture/the-evolution-of-the-treble-clef-87122373/), [Wikipedia: Clef](https://en.wikipedia.org/wiki/Clef)
+- B-A-C-H in German note names: [Wikipedia: BACH motif](https://en.wikipedia.org/wiki/BACH_motif)
+- Twinkle Twinkle, the Alphabet Song and Mozart's variations: [Wikipedia: Ah! vous dirai-je, maman](https://en.wikipedia.org/wiki/Ah!_vous_dirai-je,_maman)
+- Beethoven's deafness and the 1824 premiere: [HISTORY.com](https://www.history.com/this-day-in-history/may-7/beethoven-ninth-symphony-debuts-vienna); Ode to Joy as EU anthem: [European Union](https://european-union.europa.eu/principles-countries-history/symbols/european-anthem_en)
+- Minuet in G by Petzold: [Wikipedia: Minuets in G major and G minor](https://en.wikipedia.org/wiki/Minuets_in_G_major_and_G_minor)
+- Für Elise publication and "Elise": [Wikipedia: Für Elise](https://en.wikipedia.org/wiki/F%C3%BCr_Elise)
+- 3RACHA in Stray Kids: [Wikipedia: 3Racha](https://en.wikipedia.org/wiki/3RACHA)

@@ -39,6 +39,8 @@ body[data-p=play] .panel{display:none}
 .quests small{margin-left:auto;font-size:13px;color:var(--grey)}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .opts .btn{min-width:96px}
+.fact{display:block;margin-top:8px;font-weight:500;font-size:15px}
+.fact b{font-weight:700}
 .wonder{display:block;margin-top:6px;font-weight:500;font-style:italic}
 .rule{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 #r-go{min-width:160px}
@@ -448,31 +450,31 @@ const seqIs=(h,ms)=>{const l=h.slice(-ms.length);return l.length===ms.length&&l.
 const last=(h,m)=>midiOf(h.at(-1))===m;
 const QUESTS=[
  {t:'The staff is a ladder',steps:[
-  {t:'Climb up',pred:{q:'Before you play: if you play white keys going right, which way will the notes move on the staff?',o:['Up','Down','They stay put'],a:0},
+  {t:'Climb up',f:'About 1,000 years ago, an Italian monk named Guido of Arezzo helped develop the staff. With it, singers could learn new songs in a year or two instead of ten.',pred:{q:'Before you play: if you play white keys going right, which way will the notes move on the staff?',o:['Up','Down','They stay put'],a:0},
    q:'Play five white keys in a row, going right. Watch the staff. Were you right?',ok:h=>runOf(h,5,1),
    r:'Each white key to the right moves the note one rung up: line, space, line, space. Higher on the page means higher sound.'},
-  {t:'Climb down',q:'Now go the other way: five white keys in a row, going left.',ok:h=>runOf(h,5,-1),
+  {t:'Climb down',f:'Before the staff, music was written with little marks called neumes above the words. They showed whether the tune went up or down, but not exactly which notes.',q:'Now go the other way: five white keys in a row, going left.',ok:h=>runOf(h,5,-1),
    r:'Down the keys, down the ladder. Every white key is one rung.'},
-  {t:'Skip a key',pred:{q:'Before you play: if you skip one white key, how far will the note jump on the staff?',o:['One rung','Two rungs','Three rungs'],a:1},
+  {t:'Skip a key',f:'Stack two skips and you get a chord called a triad. Play C, E and G together: that is a C major chord.',pred:{q:'Before you play: if you skip one white key, how far will the note jump on the staff?',o:['One rung','Two rungs','Three rungs'],a:1},
    q:'Play a white key, skip the next one, and play the one after. How does the note jump?',
    ok:h=>{const[a,b]=h.slice(-2);return a&&b&&white(a)&&white(b)&&Math.abs(b.d-a.d)===2},
    r:'A skip jumps from a line to the next line, or a space to the next space. Spotting skips makes reading much faster.'}],
   w:'If every white key is just one more rung, how could you tell which rung is which without counting from the bottom every time?'},
  {t:'Landmark notes',steps:[
-  {t:'Find Middle C',q:'One note is so low that it gets its own little line under the staff. Hunt for it!',tgt:60,ok:h=>last(h,60),
+  {t:'Find Middle C',f:'Middle C is also called C4. On a full 88-key piano it is the fourth C from the left.',q:'One note is so low that it gets its own little line under the staff. Hunt for it!',tgt:60,ok:h=>last(h,60),
    r:'That is Middle C, in the middle of the piano. Its short line is a ledger line. Middle C is your home base.'},
-  {t:'The G line',tgt:67,pred:{q:'Before you play: the curly treble clef is also called a letter clef. Which letter do you think it marks?',o:['C','G','F'],a:1},
+  {t:'The G line',f:'The treble clef is a fancy letter G that scribes wrote more and more swirly over the centuries. That is why it is also called the G clef.',tgt:67,pred:{q:'Before you play: the curly treble clef is also called a letter clef. Which letter do you think it marks?',o:['C','G','F'],a:1},
    q:'The curly sign at the start is the treble clef. Its curl wraps around one line. Which note lives there?',ok:h=>last(h,67),
    r:'G! That is why it is also called the G clef. You can count every other note from it.'},
-  {t:'The top line',q:'Which note sits on the very top line?',tgt:77,ok:h=>last(h,77),
+  {t:'The top line',f:'Five lines was not always the rule. Old church chant books use a four-line staff, and singers still read from them today.',q:'Which note sits on the very top line?',tgt:77,ok:h=>last(h,77),
    r:'F. Middle C, G and top F are landmarks: find one, then count steps and skips from it.'}],
   w:'There are five lines. You know two of their letters now. Could the other three spell out a pattern?'},
  {t:'Crack the code',steps:[
-  {t:'The bottom line',q:'Make a note sit exactly on the bottom line of the staff.',tgt:64,ok:h=>last(h,64),
+  {t:'The bottom line',f:'In Germany, B is called H. So Bach could spell his own name in notes: B flat, A, C, B, which Germans read as B-A-C-H.',q:'Make a note sit exactly on the bottom line of the staff.',tgt:64,ok:h=>last(h,64),
    r:'E lives on the bottom line. That is the first letter of the secret code.'},
-  {t:'All the lines',q:'Play every line note, from the bottom line to the top line.',ok:h=>seqIs(h,[64,67,71,74,77]),
+  {t:'All the lines',f:'The names do, re, mi, fa, sol, la also come from Guido of Arezzo. He took them from the first syllables of the lines of an old hymn (do was first called ut).',q:'Play every line note, from the bottom line to the top line.',ok:h=>seqIs(h,[64,67,71,74,77]),
    r:'E G B D F. Every Good Boy Does Fine.'},
-  {t:'All the spaces',q:'Now play every space note, from the bottom space to the top space.',ok:h=>seqIs(h,[65,69,72,76]),
+  {t:'All the spaces',f:'The treble staff is for high sounds: violin, flute and your right hand on the piano. Cellos and double basses read the bass clef, which you will meet later.',q:'Now play every space note, from the bottom space to the top space.',ok:h=>seqIs(h,[65,69,72,76]),
    r:'F A C E: the spaces spell FACE. Code cracked!'}],
   w:'The treble staff holds the high notes. So where do the low notes on the left of the piano get written?'}
 ];
@@ -508,7 +510,7 @@ function dPress(m){
     const x=STEPS[i],endQ=x.si===QUESTS[x.qi].steps.length-1;
     if(i===doneSteps()){S.steps=i+1;save();log(`Quests: finished "${QUESTS[x.qi].t}", step ${x.si+1} "${x.t}"${endQ?' (quest complete)':''}`)}
     const pr=x.pred&&guess!==null?(guess===x.pred.a?'Your prediction was right. ':`You guessed ${x.pred.o[guess]}. Now you know! `):'';
-    $('#d-rule').hidden=false;$('#d-rule-t').innerHTML=pr+x.r+(endQ&&QUESTS[x.qi].w?`<span class="wonder">Wonder: ${QUESTS[x.qi].w}</span>`:'');
+    $('#d-rule').hidden=false;$('#d-rule-t').innerHTML=pr+x.r+(x.f?fact(x.f):'')+(endQ&&QUESTS[x.qi].w?`<span class="wonder">Wonder: ${QUESTS[x.qi].w}</span>`:'');
     mark(m,'good',500);cheer(i===STEPS.length-1?'CRACKED!':endQ?'QUEST DONE!':'YES!');
   }
   dRender();
@@ -576,7 +578,7 @@ function rStop(){
   if(nb){S.best[R.lvl]=R.score;cheer('NEW BEST!')}
   save();
   log(`Note Rush ${LEVELS[R.lvl].t} (${poolTxt(R.pool)}): score ${R.score}, ${acc}% right, ${avg}s per note, longest streak ${R.maxS}${worst.length?', tricky: '+worst.join(' '):''}`);
-  $('#r-say').innerHTML=`${nb?'New best! ':''}You read ${R.score} notes, ${acc}% right on the first try.<small>${worst.length?'Notes to practise: '+worst.join(', ')+'. ':''}About ${avg} seconds per note.</small>`;
+  $('#r-say').innerHTML=`${nb?'New best! ':''}You read ${R.score} notes, ${acc}% right on the first try.<small>${worst.length?'Notes to practise: '+worst.join(', ')+'. ':''}About ${avg} seconds per note.${fact(RUSHF[(S.rounds=(S.rounds||0)+1)%RUSHF.length])}</small>`;
   $('#r-go').disabled=false;$('#r-go').textContent='Play again';
   rLevels();pList();
   $('#r-go').disabled=false;
@@ -605,11 +607,13 @@ function rPress(m){
 }
 
 /* ---------- Real pieces ---------- */
+const RUSHF=['Stray Kids\' own production team, 3RACHA (Bang Chan, Changbin and Han), writes much of the group\'s music.','Beethoven had almost completely lost his hearing by 1814, yet he kept writing music for years, including his Ninth Symphony.'];
+const fact=t=>`<span class="fact"><b>Did you know?</b> ${t}</span>`;
 const PIECES=[
- {id:'tw',t:'Twinkle, Twinkle',by:'French folk tune, 1761. Mozart wrote 12 variations on it.',need:0,n:'C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4',r:[1,1,1,1,1,1,2,1,1,1,1,1,1,2]},
- {id:'od',t:'Ode to Joy',by:'Beethoven, Symphony No. 9, 1824',need:0,n:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4',r:[1,1,1,1,1,1,1,1,1,1,1,1,1.5,.5,2]},
- {id:'mi',t:'Minuet in G',by:'Christian Petzold, long credited to Bach',need:8,n:'D5 G4 A4 B4 C5 D5 G4 G4 E5 C5 D5 E5 F#5 G5 G4 G4',r:[1,.5,.5,.5,.5,1,1,1,1,.5,.5,.5,.5,1,1,1]},
- {id:'fe',t:'Für Elise',by:'Beethoven, 1810',need:15,n:'E5 D#5 E5 D#5 E5 B4 D5 C5 A4 C4 E4 A4 B4 E4 G#4 B4 C5',r:[.5,.5,.5,.5,.5,.5,.5,.5,1.5,.5,.5,.5,1.5,.5,.5,.5,1.5]}
+ {id:'tw',f:'This tune is also the Alphabet Song and Baa, Baa, Black Sheep. Mozart wrote twelve variations on it around 1781.',t:'Twinkle, Twinkle',by:'French folk tune, 1761. Mozart wrote 12 variations on it.',need:0,n:'C4 C4 G4 G4 A4 A4 G4 F4 F4 E4 E4 D4 D4 C4',r:[1,1,1,1,1,1,2,1,1,1,1,1,1,2]},
+ {id:'od',f:'Beethoven was almost completely deaf by the first performance in 1824 and could not hear the applause, so a singer turned him around to see the audience cheering. Since 1985 this tune has been the anthem of the European Union.',t:'Ode to Joy',by:'Beethoven, Symphony No. 9, 1824',need:0,n:'E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4 D4 D4',r:[1,1,1,1,1,1,1,1,1,1,1,1,1.5,.5,2]},
+ {id:'mi',f:'For a long time everyone thought Bach wrote this minuet. In 1979 a researcher showed it was by Christian Petzold. It was copied into a music notebook for Bach\'s wife, Anna Magdalena, started in 1725.',t:'Minuet in G',by:'Christian Petzold, long credited to Bach',need:8,n:'D5 G4 A4 B4 C5 D5 G4 G4 E5 C5 D5 E5 F#5 G5 G4 G4',r:[1,.5,.5,.5,.5,1,1,1,1,.5,.5,.5,.5,1,1,1]},
+ {id:'fe',f:'Für Elise was only published in 1867, 40 years after Beethoven died. Nobody knows for sure who Elise was.',t:'Für Elise',by:'Beethoven, 1810',need:15,n:'E5 D#5 E5 D#5 E5 B4 D5 C5 A4 C4 E4 A4 B4 E4 G#4 B4 C5',r:[.5,.5,.5,.5,.5,.5,.5,.5,1.5,.5,.5,.5,1.5,.5,.5,.5,1.5]}
 ].map(p=>({...p,notes:p.n.split(' ').map(N)}));
 const P={i:0,pos:0,miss:0,t0:0,playing:-1};
 const open=p=>S.unlockAll||S.bestStreak>=p.need;
@@ -639,7 +643,7 @@ function pPress(m){
       const secs=Math.round((performance.now()-P.t0)/1000);
       S.pieces[p.id]=(S.pieces[p.id]||0)+1;save();
       log(`Real pieces: read all of ${p.t} with ${P.miss} wrong keys in ${secs}s`);
-      $('#p-say').innerHTML=`You read ${p.t}! ${P.miss?P.miss+' wrong keys':'No wrong keys'} in ${secs} seconds.<small>Tap Hear it to listen to what you just read.</small>`;
+      $('#p-say').innerHTML=`You read ${p.t}! ${P.miss?P.miss+' wrong keys':'No wrong keys'} in ${secs} seconds.<small>Tap Hear it to listen to what you just read.${p.f?fact(p.f):''}</small>`;
       pList();
     }else $('#p-say').innerHTML=`Note ${P.pos+1} of ${p.notes.length}.`;
   }else if(mod(m-midiOf(p.notes[P.pos]),12)===0){mood('happy');$('#p-say').innerHTML=`Note ${P.pos+1} of ${p.notes.length}.<small>${octMsg(m,midiOf(p.notes[P.pos]),nameOf(p.notes[P.pos]))}</small>`}
